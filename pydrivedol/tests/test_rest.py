@@ -191,3 +191,42 @@ def test_corrupt_index_is_rebuilt(drive, tmp_path):
     sync_to_dir(FOLDER, tmp_path, session=drive)
     (tmp_path / ".pydrivedol" / "index.json").write_text("{trunc")
     assert sync_to_dir(FOLDER, tmp_path, session=drive).downloaded > 0
+
+
+def _with_case_duplicate(drive):
+    drive.blobs["a2"] = b"AAA"  # same bytes as "a", different name (case-only)
+    drive.tree["ROOT123456"].insert(1, _item("a2", "A~a2.MP3", b"AAA"))
+
+
+def test_dedupe_md5_skips_content_already_mirrored(drive, tmp_path):
+    _with_case_duplicate(drive)
+    media_before = sum(p.get("alt") == "media" for _, p, _ in drive.calls)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert sorted(r.added) == ["a.mp3", "sub/c.mp3", "sub/d.mp3"]
+    assert r.duplicates == {"A~a2.MP3": "a.mp3"}
+    assert sum(p.get("alt") == "media" for _, p, _ in drive.calls) - media_before == 3
+    assert sorted(p.name for p in tmp_path.iterdir() if p.suffix.lower() == ".mp3") == ["a.mp3"]
+    r2 = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert r2.downloaded == 0 and r2.duplicates == {"A~a2.MP3": "a.mp3"}  # still reported, still not fetched
+
+
+def test_dedupe_is_off_by_default_and_validated(drive, tmp_path):
+    _with_case_duplicate(drive)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3")
+    assert "A~a2.MP3" in r.added and r.duplicates == {}
+    with pytest.raises(ValueError, match="dedupe"):
+        sync_to_dir(FOLDER, tmp_path, session=drive, dedupe="sha1")
+
+
+def test_dedupe_keeps_a_file_already_mirrored_as_unchanged(drive, tmp_path):
+    _with_case_duplicate(drive)
+    sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3")  # both mirrored, no dedupe
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert "A~a2.MP3" in r.unchanged and r.duplicates == {}  # never deletes what is there
+
+
+def test_dedupe_prefers_the_file_already_on_disk_over_listing_order(drive, tmp_path):
+    sync_to_dir(FOLDER, tmp_path, session=drive, include="a.mp3")
+    _with_case_duplicate(drive)  # the twin is listed *before* a.mp3 now
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert r.duplicates == {"A~a2.MP3": "a.mp3"} and not (tmp_path / "A~a2.MP3").exists()
