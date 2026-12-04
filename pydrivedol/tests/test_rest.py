@@ -191,3 +191,70 @@ def test_corrupt_index_is_rebuilt(drive, tmp_path):
     sync_to_dir(FOLDER, tmp_path, session=drive)
     (tmp_path / ".pydrivedol" / "index.json").write_text("{trunc")
     assert sync_to_dir(FOLDER, tmp_path, session=drive).downloaded > 0
+
+
+def _with_case_duplicate(drive):
+    drive.blobs["a2"] = b"AAA"  # same bytes as "a", different name (case-only)
+    drive.tree["ROOT123456"].insert(1, _item("a2", "A~a2.MP3", b"AAA"))
+
+
+def test_dedupe_md5_skips_content_already_mirrored(drive, tmp_path):
+    _with_case_duplicate(drive)
+    media_before = sum(p.get("alt") == "media" for _, p, _ in drive.calls)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert sorted(r.added) == ["a.mp3", "sub/c.mp3", "sub/d.mp3"]
+    assert r.duplicates == {"A~a2.MP3": "a.mp3"}
+    assert sum(p.get("alt") == "media" for _, p, _ in drive.calls) - media_before == 3
+    assert sorted(p.name for p in tmp_path.iterdir() if p.suffix.lower() == ".mp3") == ["a.mp3"]
+    r2 = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert r2.downloaded == 0 and r2.duplicates == {"A~a2.MP3": "a.mp3"}  # still reported, still not fetched
+
+
+def test_dedupe_is_off_by_default_and_validated(drive, tmp_path):
+    _with_case_duplicate(drive)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3")
+    assert "A~a2.MP3" in r.added and r.duplicates == {}
+    with pytest.raises(ValueError, match="dedupe"):
+        sync_to_dir(FOLDER, tmp_path, session=drive, dedupe="sha1")
+
+
+def test_dedupe_keeps_a_file_already_mirrored_as_unchanged(drive, tmp_path):
+    _with_case_duplicate(drive)
+    sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3")  # both mirrored, no dedupe
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert "A~a2.MP3" in r.unchanged and r.duplicates == {}  # never deletes what is there
+
+
+def test_dedupe_prefers_the_file_already_on_disk_over_listing_order(drive, tmp_path):
+    sync_to_dir(FOLDER, tmp_path, session=drive, include="a.mp3")
+    _with_case_duplicate(drive)  # the twin is listed *before* a.mp3 now
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert r.duplicates == {"A~a2.MP3": "a.mp3"} and not (tmp_path / "A~a2.MP3").exists()
+
+
+def test_dedupe_never_skips_empty_files_or_files_without_md5(drive, tmp_path):
+    drive.blobs.update(e1=b"", e2=b"", g1=b"G", g2=b"G")
+    drive.tree["ROOT123456"] += [
+        _item("e1", "e1.mp3", b""), _item("e2", "e2.mp3", b""),
+        {**_item("g1", "g1.mp3"), "size": "1"}, {**_item("g2", "g2.mp3"), "size": "1"},  # no md5
+    ]
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert {"e1.mp3", "e2.mp3", "g1.mp3", "g2.mp3"} <= set(r.added) and r.duplicates == {}
+
+
+def test_dedupe_twin_that_fails_or_vanishes_is_replaced_by_its_duplicate(drive, tmp_path):
+    _with_case_duplicate(drive)
+    drive.fail.add("a")  # the first twin cannot be downloaded
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert "a.mp3" in r.failed and "A~a2.MP3" in r.added and r.duplicates == {}
+    drive.fail.clear()
+    sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    drive.tree["ROOT123456"].pop(0)  # the first twin leaves Drive: the other is no longer a duplicate
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5")
+    assert r.duplicates == {} and "A~a2.MP3" in r.unchanged
+
+
+def test_dedupe_with_prune_does_not_delete_the_kept_twin(drive, tmp_path):
+    _with_case_duplicate(drive)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5", prune=True)
+    assert r.removed == [] and (tmp_path / "a.mp3").exists() and r.duplicates == {"A~a2.MP3": "a.mp3"}

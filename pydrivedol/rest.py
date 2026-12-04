@@ -38,6 +38,9 @@ LISTING_FIELDS = ("id", "name", "mimeType", "size", "modifiedTime", "md5Checksum
 #: Items Drive returns per listing page (its maximum).
 LISTING_PAGE_SIZE = 1000
 
+#: Values of ``sync_to_dir(dedupe=...)``: off, or skip content already mirrored under another path.
+DEDUPE_MODES = (None, "md5")
+
 #: Name of the (name -> md5) index :func:`sync_to_dir` keeps inside the mirror.
 SYNC_INDEX_NAME = ".pydrivedol/index.json"
 
@@ -318,6 +321,8 @@ class SyncReport:
     unchanged: list[str] = field(default_factory=list)
     removed: list[str] = field(default_factory=list)
     failed: dict[str, str] = field(default_factory=dict)  # path -> error text
+    #: ``dedupe="md5"`` only: path skipped -> the already-mirrored path with the same md5
+    duplicates: dict[str, str] = field(default_factory=dict)
 
     @property
     def downloaded(self) -> int:
@@ -327,6 +332,13 @@ class SyncReport:
 def _change_token(meta: dict) -> Optional[str]:
     """What says a file changed: its md5, else its modified time (None if neither)."""
     return meta.get("md5Checksum") or meta.get("modifiedTime")
+
+
+def _dedupe_md5(meta: dict) -> Optional[str]:
+    """The md5 to dedupe on: absent for a file with no md5 and for an empty file (all empty files are alike, and each is wanted)."""
+    if str(meta.get("size")) == "0":
+        return None
+    return meta.get("md5Checksum") or None
 
 
 def _load_index(path: Path) -> dict:
@@ -358,6 +370,7 @@ def sync_to_dir(
     include=None,
     index_name: str = SYNC_INDEX_NAME,
     prune: bool = False,
+    dedupe: Optional[str] = None,
     **folder_kwargs,
 ) -> SyncReport:
     """Mirror a Drive folder into ``dest``, downloading only what is new or changed.
@@ -376,7 +389,16 @@ def sync_to_dir(
         prune: also delete local files this mirror downloaded that are no longer in the
             folder. Narrowing ``include`` never prunes; an empty listing, or a change of
             ``recursive`` since the last run, refuses to prune.
+        dedupe: ``"md5"`` skips a file whose ``md5Checksum`` is already mirrored under
+            another path, in any folder (``IMG_1.heic`` and ``IMG_1.HEIC``, or
+            ``2023/x.pdf`` and ``archive/x.pdf``): the first path in listing order is
+            kept (one already on disk wins), the rest are reported in
+            ``SyncReport.duplicates`` as ``{skipped: kept}`` and do not exist locally.
+            Off by default. Files with no md5, and empty files, are never skipped; a
+            file mirrored before ``dedupe`` was turned on stays and is not reported.
     """
+    if dedupe not in DEDUPE_MODES:
+        raise ValueError(f"dedupe must be one of {DEDUPE_MODES}, got {dedupe!r}")
     if not isinstance(folder, PublicDriveFolder):
         folder = PublicDriveFolder(folder, **folder_kwargs)
     keep = _as_filter(include)
@@ -389,6 +411,18 @@ def sync_to_dir(
     folder.check_access()
     listing = folder.refresh()._index  # everything the folder exposes
     report = SyncReport()
+    mirrored_md5: dict[str, str] = {}  # md5 -> a path already mirrored with that content
+    if dedupe == "md5":
+        for path, meta in listing.items():
+            token = _change_token(meta)
+            if (
+                keep(meta)
+                and _dedupe_md5(meta)
+                and files.get(path) == token
+                and _inside(dest, dest / path)
+                and (dest / path).is_file()
+            ):
+                mirrored_md5.setdefault(_dedupe_md5(meta), path)
     for path, meta in listing.items():
         if not keep(meta):
             continue
@@ -396,17 +430,24 @@ def sync_to_dir(
         if not _inside(dest, local):
             report.failed[path] = "path escapes the destination"
             continue
-        token = _change_token(meta_ := folder.meta(path))
+        token = _change_token(meta := folder.meta(path))
         if local.is_file() and files.get(path) == token and token is not None:
             report.unchanged.append(path)
             continue
         existed = local.is_file()
+        md5 = _dedupe_md5(meta) if dedupe == "md5" else None
+        if md5 and not existed and md5 in mirrored_md5:
+            report.duplicates[path] = mirrored_md5[md5]
+            files.pop(path, None)  # a stale index entry for a path we no longer mirror
+            continue
         try:
             folder.download_to(path, local)
         except (requests.RequestException, OSError) as e:
             report.failed[path] = type(e).__name__
             continue
         (report.changed if existed else report.added).append(path)
+        if md5:
+            mirrored_md5.setdefault(md5, path)
         files[path] = token
         _save_index(index_path, index)  # survives an interrupted run
     if prune:
