@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-26T13:01:04Z",
+  "built_at": "2026-12-04T20:28:41Z",
   "package": {
     "name": "pydrivedol",
-    "version": "0.0.12",
+    "version": "0.0.13",
     "display_name": "pydrivedol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "6de366f95b59d48476c5d36711a3fe116fb1aadd",
-    "short_commit": "6de366f",
+    "commit": "ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6",
+    "short_commit": "ca33c61",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pydrivedol",
-    "commit_url": "https://github.com/i2mint/pydrivedol/commit/6de366f95b59d48476c5d36711a3fe116fb1aadd",
+    "commit_url": "https://github.com/i2mint/pydrivedol/commit/ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pydrivedol",
-    "sha": "6de366f95b59d48476c5d36711a3fe116fb1aadd",
+    "sha": "ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45824791791",
-    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/45824791791",
+    "run_id": "47418715177",
+    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/47418715177",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 4,
-    "objects_documented": 36
+    "objects_documented": 38
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.12",
-    "relation": "same",
+    "latest": "0.0.14",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout 6de366f95b59d48476c5d36711a3fe116fb1aadd\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install pydrivedol` gives newer code than these docs describe."
+    ]
   }
 }

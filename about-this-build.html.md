@@ -2,16 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-11-26 13:01 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/6de366f95b59d48476c5d36711a3fe116fb1aadd"><code>6de366f</code></a> on branch <code>master</code>, for **pydrivedol 0.0.12** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 20:28 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6"><code>ca33c61</code></a> on branch <code>master</code>, for **pydrivedol 0.0.13** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/6de366f95b59d48476c5d36711a3fe116fb1aadd"><code>6de366f95b59d48476c5d36711a3fe116fb1aadd</code></a> |
+| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6"><code>ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6</code></a> |
 | Branch              | <code>master</code>                                                                                                                                      |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -22,15 +24,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/pydrivedol</code>                                                             |
-| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/45824791791">45824791791</a>    |
+| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/47418715177">47418715177</a>    |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>6de366f95b59d48476c5d36711a3fe116fb1aadd</code> (in the history of the built commit) |
+| Event commit | <code>ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +51,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.12/">0.0.12</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.14/">0.0.14</a>, newer than the documented version (0.0.13).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 6de366f95b59d48476c5d36711a3fe116fb1aadd
-pip install "epythet==0.2.25"
+git checkout ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

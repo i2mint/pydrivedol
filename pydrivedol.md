@@ -1,4 +1,4 @@
-> built 2026-11-26 13:01 UTC from 6de366f (master) · pydrivedol 0.0.12. Details: build_info.json
+> built 2026-12-04 20:28 UTC from ca33c61 (master) · pydrivedol 0.0.13. Details: build_info.json
 
 # index.html.md
 
@@ -1079,6 +1079,7 @@ key; a private folder works the same way with an authorized session (for instanc
 | [`API_KEY_ENV_VARS`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.API_KEY_ENV_VARS)    | Environment variables the default key resolver reads, in order.                                                         |
 | [`LISTING_FIELDS`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.LISTING_FIELDS)      | Metadata requested for every file in a listing.                                                                         |
 | [`LISTING_PAGE_SIZE`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.LISTING_PAGE_SIZE)   | Items Drive returns per listing page (its maximum).                                                                     |
+| [`DEDUPE_MODES`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.DEDUPE_MODES)        | off, or skip content already mirrored under another path.                                                               |
 | [`SYNC_INDEX_NAME`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.SYNC_INDEX_NAME)     | Name of the (name -> md5) index [`sync_to_dir()`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.sync_to_dir) keeps inside the mirror. |
 | [`PART_SUFFIX`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.PART_SUFFIX)         | Suffix of the temporary file a download streams into.                                                                   |
 | [`DOWNLOAD_CHUNK_SIZE`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.DOWNLOAD_CHUNK_SIZE) | Bytes read per chunk when streaming a download to disk.                                                                 |
@@ -1100,6 +1101,13 @@ key; a private folder works the same way with an authorized session (for instanc
 ### pydrivedol.rest.API_KEY_ENV_VARS *= ('PYDRIVEDOL_API_KEY', 'GOOGLE_API_KEY')*
 
 Environment variables the default key resolver reads, in order.
+
+### pydrivedol.rest.DEDUPE_MODES *= (None, 'md5')*
+
+off, or skip content already mirrored under another path.
+
+* **Type:**
+  Values of `sync_to_dir(dedupe=...)`
 
 ### pydrivedol.rest.DOWNLOAD_CHUNK_SIZE *= 1048576*
 
@@ -1192,11 +1200,18 @@ Retries of a transient failure (429/5xx) on the default session.
 
 Name of the (name -> md5) index [`sync_to_dir()`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.sync_to_dir) keeps inside the mirror.
 
-### *class* pydrivedol.rest.SyncReport(added=list(), changed=list(), unchanged=list(), removed=list(), failed=dict())
+### *class* pydrivedol.rest.SyncReport(added=list(), changed=list(), unchanged=list(), removed=list(), failed=dict(), duplicates=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What [`sync_to_dir()`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.sync_to_dir) did, as lists of folder-relative paths.
+
+#### duplicates *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+path skipped -> the already-mirrored path with the same md5
+
+* **Type:**
+  `dedupe="md5"` only
 
 ### pydrivedol.rest.env_api_key()
 
@@ -1205,7 +1220,7 @@ The default API-key resolver: the first of [`API_KEY_ENV_VARS`](_autosummary/pyd
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### pydrivedol.rest.sync_to_dir(folder, dest, , include=None, index_name='.pydrivedol/index.json', prune=False, \*\*folder_kwargs)
+### pydrivedol.rest.sync_to_dir(folder, dest, , include=None, index_name='.pydrivedol/index.json', prune=False, dedupe=None, \*\*folder_kwargs)
 
 Mirror a Drive folder into `dest`, downloading only what is new or changed.
 
@@ -1223,6 +1238,13 @@ from the indexed one. A file that fails to download is reported in
   * **prune** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – also delete local files this mirror downloaded that are no longer in the
     folder. Narrowing `include` never prunes; an empty listing, or a change of
     `recursive` since the last run, refuses to prune.
+  * **dedupe** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `"md5"` skips a file whose `md5Checksum` is already mirrored under
+    another path, in any folder (`IMG_1.heic` and `IMG_1.HEIC`, or
+    `2023/x.pdf` and `archive/x.pdf`): the first path in listing order is
+    kept (one already on disk wins), the rest are reported in
+    `SyncReport.duplicates` as `{skipped: kept}` and do not exist locally.
+    Off by default. Files with no md5, and empty files, are never skipped; a
+    file mirrored before `dedupe` was turned on stays and is not reported.
 * **Return type:**
   [`SyncReport`](_autosummary/pydrivedol.rest.html.md#pydrivedol.rest.SyncReport)
 
@@ -1233,16 +1255,18 @@ from the indexed one. A file that fails to download is reported in
 
 # About this build
 
-This documentation was built on **2026-11-26 13:01 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/6de366f95b59d48476c5d36711a3fe116fb1aadd"><code>6de366f</code></a> on branch <code>master</code>, for **pydrivedol 0.0.12** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 20:28 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6"><code>ca33c61</code></a> on branch <code>master</code>, for **pydrivedol 0.0.13** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.13) is behind the latest release on PyPI (0.0.14): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/6de366f95b59d48476c5d36711a3fe116fb1aadd"><code>6de366f95b59d48476c5d36711a3fe116fb1aadd</code></a> |
+| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6"><code>ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6</code></a> |
 | Branch              | <code>master</code>                                                                                                                                      |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -1253,15 +1277,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/pydrivedol</code>                                                             |
-| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/45824791791">45824791791</a>    |
+| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/47418715177">47418715177</a>    |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>6de366f95b59d48476c5d36711a3fe116fb1aadd</code> (in the history of the built commit) |
+| Event commit | <code>ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1280,14 +1304,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.12/">0.0.12</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.14/">0.0.14</a>, newer than the documented version (0.0.13).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 6de366f95b59d48476c5d36711a3fe116fb1aadd
-pip install "epythet==0.2.25"
+git checkout ca33c61c8d3abff1d782f9b25a2d7b49ff6eb1e6
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

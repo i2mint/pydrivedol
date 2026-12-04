@@ -23,6 +23,7 @@ key; a private folder works the same way with an authorized session (for instanc
 | [`API_KEY_ENV_VARS`](#pydrivedol.rest.API_KEY_ENV_VARS)    | Environment variables the default key resolver reads, in order.                                                         |
 | [`LISTING_FIELDS`](#pydrivedol.rest.LISTING_FIELDS)      | Metadata requested for every file in a listing.                                                                         |
 | [`LISTING_PAGE_SIZE`](#pydrivedol.rest.LISTING_PAGE_SIZE)   | Items Drive returns per listing page (its maximum).                                                                     |
+| [`DEDUPE_MODES`](#pydrivedol.rest.DEDUPE_MODES)        | off, or skip content already mirrored under another path.                                                               |
 | [`SYNC_INDEX_NAME`](#pydrivedol.rest.SYNC_INDEX_NAME)     | Name of the (name -> md5) index [`sync_to_dir()`](#pydrivedol.rest.sync_to_dir) keeps inside the mirror. |
 | [`PART_SUFFIX`](#pydrivedol.rest.PART_SUFFIX)         | Suffix of the temporary file a download streams into.                                                                   |
 | [`DOWNLOAD_CHUNK_SIZE`](#pydrivedol.rest.DOWNLOAD_CHUNK_SIZE) | Bytes read per chunk when streaming a download to disk.                                                                 |
@@ -44,6 +45,13 @@ key; a private folder works the same way with an authorized session (for instanc
 ### pydrivedol.rest.API_KEY_ENV_VARS *= ('PYDRIVEDOL_API_KEY', 'GOOGLE_API_KEY')*
 
 Environment variables the default key resolver reads, in order.
+
+### pydrivedol.rest.DEDUPE_MODES *= (None, 'md5')*
+
+off, or skip content already mirrored under another path.
+
+* **Type:**
+  Values of `sync_to_dir(dedupe=...)`
 
 ### pydrivedol.rest.DOWNLOAD_CHUNK_SIZE *= 1048576*
 
@@ -136,11 +144,18 @@ Retries of a transient failure (429/5xx) on the default session.
 
 Name of the (name -> md5) index [`sync_to_dir()`](#pydrivedol.rest.sync_to_dir) keeps inside the mirror.
 
-### *class* pydrivedol.rest.SyncReport(added=list(), changed=list(), unchanged=list(), removed=list(), failed=dict())
+### *class* pydrivedol.rest.SyncReport(added=list(), changed=list(), unchanged=list(), removed=list(), failed=dict(), duplicates=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What [`sync_to_dir()`](#pydrivedol.rest.sync_to_dir) did, as lists of folder-relative paths.
+
+#### duplicates *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+path skipped -> the already-mirrored path with the same md5
+
+* **Type:**
+  `dedupe="md5"` only
 
 ### pydrivedol.rest.env_api_key()
 
@@ -149,7 +164,7 @@ The default API-key resolver: the first of [`API_KEY_ENV_VARS`](#pydrivedol.rest
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### pydrivedol.rest.sync_to_dir(folder, dest, , include=None, index_name='.pydrivedol/index.json', prune=False, \*\*folder_kwargs)
+### pydrivedol.rest.sync_to_dir(folder, dest, , include=None, index_name='.pydrivedol/index.json', prune=False, dedupe=None, \*\*folder_kwargs)
 
 Mirror a Drive folder into `dest`, downloading only what is new or changed.
 
@@ -167,5 +182,12 @@ from the indexed one. A file that fails to download is reported in
   * **prune** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – also delete local files this mirror downloaded that are no longer in the
     folder. Narrowing `include` never prunes; an empty listing, or a change of
     `recursive` since the last run, refuses to prune.
+  * **dedupe** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – `"md5"` skips a file whose `md5Checksum` is already mirrored under
+    another path, in any folder (`IMG_1.heic` and `IMG_1.HEIC`, or
+    `2023/x.pdf` and `archive/x.pdf`): the first path in listing order is
+    kept (one already on disk wins), the rest are reported in
+    `SyncReport.duplicates` as `{skipped: kept}` and do not exist locally.
+    Off by default. Files with no md5, and empty files, are never skipped; a
+    file mirrored before `dedupe` was turned on stays and is not reported.
 * **Return type:**
   [`SyncReport`](#pydrivedol.rest.SyncReport)
