@@ -411,7 +411,9 @@ def sync_to_dir(
     folder.check_access()
     listing = folder.refresh()._index  # everything the folder exposes
     report = SyncReport()
-    mirrored_md5: dict[str, str] = {}  # md5 -> a path already mirrored with that content
+    mirrored_md5: dict[
+        str, str
+    ] = {}  # md5 -> a path already mirrored with that content
     if dedupe == "md5":
         for path, meta in listing.items():
             token = _change_token(meta)
