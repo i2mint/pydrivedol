@@ -334,6 +334,13 @@ def _change_token(meta: dict) -> Optional[str]:
     return meta.get("md5Checksum") or meta.get("modifiedTime")
 
 
+def _dedupe_md5(meta: dict) -> Optional[str]:
+    """The md5 to dedupe on: absent for a file with no md5 and for an empty file (all empty files are alike, and each is wanted)."""
+    if str(meta.get("size")) == "0":
+        return None
+    return meta.get("md5Checksum") or None
+
+
 def _load_index(path: Path) -> dict:
     """The index as ``{"files": {path: token}, "recursive": bool}``; empty if absent or corrupt."""
     try:
@@ -383,9 +390,12 @@ def sync_to_dir(
             folder. Narrowing ``include`` never prunes; an empty listing, or a change of
             ``recursive`` since the last run, refuses to prune.
         dedupe: ``"md5"`` skips a file whose ``md5Checksum`` is already mirrored under
-            another path (``IMG_1.heic`` and ``IMG_1.HEIC``): the first path in listing
-            order is kept, the rest are reported in ``SyncReport.duplicates`` as
-            ``{skipped: kept}``. Off by default; files with no md5 are never skipped.
+            another path, in any folder (``IMG_1.heic`` and ``IMG_1.HEIC``, or
+            ``2023/x.pdf`` and ``archive/x.pdf``): the first path in listing order is
+            kept (one already on disk wins), the rest are reported in
+            ``SyncReport.duplicates`` as ``{skipped: kept}`` and do not exist locally.
+            Off by default. Files with no md5, and empty files, are never skipped; a
+            file mirrored before ``dedupe`` was turned on stays and is not reported.
     """
     if dedupe not in DEDUPE_MODES:
         raise ValueError(f"dedupe must be one of {DEDUPE_MODES}, got {dedupe!r}")
@@ -407,12 +417,12 @@ def sync_to_dir(
             token = _change_token(meta)
             if (
                 keep(meta)
-                and meta.get("md5Checksum")
+                and _dedupe_md5(meta)
                 and files.get(path) == token
                 and _inside(dest, dest / path)
                 and (dest / path).is_file()
             ):
-                mirrored_md5.setdefault(meta["md5Checksum"], path)
+                mirrored_md5.setdefault(_dedupe_md5(meta), path)
     for path, meta in listing.items():
         if not keep(meta):
             continue
@@ -425,9 +435,10 @@ def sync_to_dir(
             report.unchanged.append(path)
             continue
         existed = local.is_file()
-        md5 = meta.get("md5Checksum") if dedupe == "md5" else None
+        md5 = _dedupe_md5(meta) if dedupe == "md5" else None
         if md5 and not existed and md5 in mirrored_md5:
             report.duplicates[path] = mirrored_md5[md5]
+            files.pop(path, None)  # a stale index entry for a path we no longer mirror
             continue
         try:
             folder.download_to(path, local)
