@@ -1025,7 +1025,7 @@ class GDStore(GDReader, MutableMapping):
         if convert is None:
             convert = self.convert_office
         parent_id = self._get_or_create_folders(key)
-        filename = os.path.basename(key)
+        filename = posixpath.basename(key)
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
         existing = self._drive.ListFile({"q": query}).GetList()
         file_id = existing[0]["id"] if existing else None
@@ -1114,7 +1114,7 @@ class GDStore(GDReader, MutableMapping):
             return
 
         parent_id = self._get_or_create_folders(key)
-        filename = os.path.basename(key)
+        filename = posixpath.basename(key)
 
         # Check if file exists
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
