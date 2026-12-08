@@ -602,74 +602,76 @@
 </span><span id="line-411">    <span class="n">folder</span><span class="o">.</span><span class="n">check_access</span><span class="p">()</span>
 </span><span id="line-412">    <span class="n">listing</span> <span class="o">=</span> <span class="n">folder</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span><span class="o">.</span><span class="n">_index</span>  <span class="c1"># everything the folder exposes</span>
 </span><span id="line-413">    <span class="n">report</span> <span class="o">=</span> <span class="n">SyncReport</span><span class="p">()</span>
-</span><span id="line-414">    <span class="n">mirrored_md5</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># md5 -&gt; a path already mirrored with that content</span>
-</span><span id="line-415">    <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"md5"</span><span class="p">:</span>
-</span><span id="line-416">        <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="n">listing</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-417">            <span class="n">token</span> <span class="o">=</span> <span class="n">_change_token</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
-</span><span id="line-418">            <span class="k">if</span> <span class="p">(</span>
-</span><span id="line-419">                <span class="n">keep</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
-</span><span id="line-420">                <span class="ow">and</span> <span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
-</span><span id="line-421">                <span class="ow">and</span> <span class="n">files</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="n">token</span>
-</span><span id="line-422">                <span class="ow">and</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span>
-</span><span id="line-423">                <span class="ow">and</span> <span class="p">(</span><span class="n">dest</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
-</span><span id="line-424">            <span class="p">):</span>
-</span><span id="line-425">                <span class="n">mirrored_md5</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">),</span> <span class="n">path</span><span class="p">)</span>
-</span><span id="line-426">    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="n">listing</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-427">        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">(</span><span class="n">meta</span><span class="p">):</span>
-</span><span id="line-428">            <span class="k">continue</span>
-</span><span id="line-429">        <span class="n">local</span> <span class="o">=</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span>
-</span><span id="line-430">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">local</span><span class="p">):</span>
-</span><span id="line-431">            <span class="n">report</span><span class="o">.</span><span class="n">failed</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"path escapes the destination"</span>
-</span><span id="line-432">            <span class="k">continue</span>
-</span><span id="line-433">        <span class="n">token</span> <span class="o">=</span> <span class="n">_change_token</span><span class="p">(</span><span class="n">meta</span> <span class="o">:=</span> <span class="n">folder</span><span class="o">.</span><span class="n">meta</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
-</span><span id="line-434">        <span class="k">if</span> <span class="n">local</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">files</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="n">token</span> <span class="ow">and</span> <span class="n">token</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-435">            <span class="n">report</span><span class="o">.</span><span class="n">unchanged</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-436">            <span class="k">continue</span>
-</span><span id="line-437">        <span class="n">existed</span> <span class="o">=</span> <span class="n">local</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
-</span><span id="line-438">        <span class="n">md5</span> <span class="o">=</span> <span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span> <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"md5"</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span id="line-439">        <span class="k">if</span> <span class="n">md5</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">existed</span> <span class="ow">and</span> <span class="n">md5</span> <span class="ow">in</span> <span class="n">mirrored_md5</span><span class="p">:</span>
-</span><span id="line-440">            <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">mirrored_md5</span><span class="p">[</span><span class="n">md5</span><span class="p">]</span>
-</span><span id="line-441">            <span class="n">files</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a stale index entry for a path we no longer mirror</span>
-</span><span id="line-442">            <span class="k">continue</span>
-</span><span id="line-443">        <span class="k">try</span><span class="p">:</span>
-</span><span id="line-444">            <span class="n">folder</span><span class="o">.</span><span class="n">download_to</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">local</span><span class="p">)</span>
-</span><span id="line-445">        <span class="k">except</span> <span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="line-446">            <span class="n">report</span><span class="o">.</span><span class="n">failed</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
-</span><span id="line-447">            <span class="k">continue</span>
-</span><span id="line-448">        <span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">changed</span> <span class="k">if</span> <span class="n">existed</span> <span class="k">else</span> <span class="n">report</span><span class="o">.</span><span class="n">added</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-449">        <span class="k">if</span> <span class="n">md5</span><span class="p">:</span>
-</span><span id="line-450">            <span class="n">mirrored_md5</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">md5</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-</span><span id="line-451">        <span class="n">files</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
-</span><span id="line-452">        <span class="n">_save_index</span><span class="p">(</span><span class="n">index_path</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>  <span class="c1"># survives an interrupted run</span>
-</span><span id="line-453">    <span class="k">if</span> <span class="n">prune</span><span class="p">:</span>
-</span><span id="line-454">        <span class="k">if</span> <span class="ow">not</span> <span class="n">listing</span><span class="p">:</span>
-</span><span id="line-455">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"refusing to prune: the folder listing is empty"</span><span class="p">)</span>
-</span><span id="line-456">        <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"recursive"</span><span class="p">,</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span><span class="p">)</span> <span class="o">!=</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span><span class="p">:</span>
-</span><span id="line-457">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-458">                <span class="s2">"refusing to prune: `recursive` differs from the last sync"</span>
-</span><span id="line-459">            <span class="p">)</span>
-</span><span id="line-460">        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">files</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">listing</span><span class="p">)):</span>
-</span><span id="line-461">            <span class="n">target</span> <span class="o">=</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span>
-</span><span id="line-462">            <span class="k">if</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
-</span><span id="line-463">                <span class="n">target</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-464">                <span class="n">_prune_empty_dirs</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">dest</span><span class="p">)</span>
-</span><span id="line-465">            <span class="n">files</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-466">            <span class="n">report</span><span class="o">.</span><span class="n">removed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="line-467">    <span class="n">index</span><span class="p">[</span><span class="s2">"recursive"</span><span class="p">]</span> <span class="o">=</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span>
-</span><span id="line-468">    <span class="n">_save_index</span><span class="p">(</span><span class="n">index_path</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
-</span><span id="line-469">    <span class="k">return</span> <span class="n">report</span></div>
+</span><span id="line-414">    <span class="n">mirrored_md5</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span>
+</span><span id="line-415">        <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span>
+</span><span id="line-416">    <span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># md5 -&gt; a path already mirrored with that content</span>
+</span><span id="line-417">    <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"md5"</span><span class="p">:</span>
+</span><span id="line-418">        <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="n">listing</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-419">            <span class="n">token</span> <span class="o">=</span> <span class="n">_change_token</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+</span><span id="line-420">            <span class="k">if</span> <span class="p">(</span>
+</span><span id="line-421">                <span class="n">keep</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+</span><span id="line-422">                <span class="ow">and</span> <span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span>
+</span><span id="line-423">                <span class="ow">and</span> <span class="n">files</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="n">token</span>
+</span><span id="line-424">                <span class="ow">and</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span>
+</span><span id="line-425">                <span class="ow">and</span> <span class="p">(</span><span class="n">dest</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+</span><span id="line-426">            <span class="p">):</span>
+</span><span id="line-427">                <span class="n">mirrored_md5</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">),</span> <span class="n">path</span><span class="p">)</span>
+</span><span id="line-428">    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="n">listing</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-429">        <span class="k">if</span> <span class="ow">not</span> <span class="n">keep</span><span class="p">(</span><span class="n">meta</span><span class="p">):</span>
+</span><span id="line-430">            <span class="k">continue</span>
+</span><span id="line-431">        <span class="n">local</span> <span class="o">=</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span>
+</span><span id="line-432">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">local</span><span class="p">):</span>
+</span><span id="line-433">            <span class="n">report</span><span class="o">.</span><span class="n">failed</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"path escapes the destination"</span>
+</span><span id="line-434">            <span class="k">continue</span>
+</span><span id="line-435">        <span class="n">token</span> <span class="o">=</span> <span class="n">_change_token</span><span class="p">(</span><span class="n">meta</span> <span class="o">:=</span> <span class="n">folder</span><span class="o">.</span><span class="n">meta</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+</span><span id="line-436">        <span class="k">if</span> <span class="n">local</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="n">files</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">==</span> <span class="n">token</span> <span class="ow">and</span> <span class="n">token</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-437">            <span class="n">report</span><span class="o">.</span><span class="n">unchanged</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-438">            <span class="k">continue</span>
+</span><span id="line-439">        <span class="n">existed</span> <span class="o">=</span> <span class="n">local</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+</span><span id="line-440">        <span class="n">md5</span> <span class="o">=</span> <span class="n">_dedupe_md5</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span> <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"md5"</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span id="line-441">        <span class="k">if</span> <span class="n">md5</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">existed</span> <span class="ow">and</span> <span class="n">md5</span> <span class="ow">in</span> <span class="n">mirrored_md5</span><span class="p">:</span>
+</span><span id="line-442">            <span class="n">report</span><span class="o">.</span><span class="n">duplicates</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">mirrored_md5</span><span class="p">[</span><span class="n">md5</span><span class="p">]</span>
+</span><span id="line-443">            <span class="n">files</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># a stale index entry for a path we no longer mirror</span>
+</span><span id="line-444">            <span class="k">continue</span>
+</span><span id="line-445">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-446">            <span class="n">folder</span><span class="o">.</span><span class="n">download_to</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">local</span><span class="p">)</span>
+</span><span id="line-447">        <span class="k">except</span> <span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span id="line-448">            <span class="n">report</span><span class="o">.</span><span class="n">failed</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+</span><span id="line-449">            <span class="k">continue</span>
+</span><span id="line-450">        <span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">changed</span> <span class="k">if</span> <span class="n">existed</span> <span class="k">else</span> <span class="n">report</span><span class="o">.</span><span class="n">added</span><span class="p">)</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-451">        <span class="k">if</span> <span class="n">md5</span><span class="p">:</span>
+</span><span id="line-452">            <span class="n">mirrored_md5</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">md5</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+</span><span id="line-453">        <span class="n">files</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
+</span><span id="line-454">        <span class="n">_save_index</span><span class="p">(</span><span class="n">index_path</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>  <span class="c1"># survives an interrupted run</span>
+</span><span id="line-455">    <span class="k">if</span> <span class="n">prune</span><span class="p">:</span>
+</span><span id="line-456">        <span class="k">if</span> <span class="ow">not</span> <span class="n">listing</span><span class="p">:</span>
+</span><span id="line-457">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"refusing to prune: the folder listing is empty"</span><span class="p">)</span>
+</span><span id="line-458">        <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"recursive"</span><span class="p">,</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span><span class="p">)</span> <span class="o">!=</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span><span class="p">:</span>
+</span><span id="line-459">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-460">                <span class="s2">"refusing to prune: `recursive` differs from the last sync"</span>
+</span><span id="line-461">            <span class="p">)</span>
+</span><span id="line-462">        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">files</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">listing</span><span class="p">)):</span>
+</span><span id="line-463">            <span class="n">target</span> <span class="o">=</span> <span class="n">dest</span> <span class="o">/</span> <span class="n">path</span>
+</span><span id="line-464">            <span class="k">if</span> <span class="n">_inside</span><span class="p">(</span><span class="n">dest</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+</span><span id="line-465">                <span class="n">target</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-466">                <span class="n">_prune_empty_dirs</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">dest</span><span class="p">)</span>
+</span><span id="line-467">            <span class="n">files</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-468">            <span class="n">report</span><span class="o">.</span><span class="n">removed</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="line-469">    <span class="n">index</span><span class="p">[</span><span class="s2">"recursive"</span><span class="p">]</span> <span class="o">=</span> <span class="n">folder</span><span class="o">.</span><span class="n">recursive</span>
+</span><span id="line-470">    <span class="n">_save_index</span><span class="p">(</span><span class="n">index_path</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+</span><span id="line-471">    <span class="k">return</span> <span class="n">report</span></div>
 
-</span><span id="line-470">
-</span><span id="line-471">
-</span><span id="line-472"><span class="k">def</span><span class="w"> </span><span class="nf">_prune_empty_dirs</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-473">    <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
-</span><span id="line-474">    <span class="k">while</span> <span class="p">(</span>
-</span><span id="line-475">        <span class="n">directory</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">!=</span> <span class="n">root</span>
-</span><span id="line-476">        <span class="ow">and</span> <span class="n">directory</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span>
-</span><span id="line-477">        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">directory</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
-</span><span id="line-478">    <span class="p">):</span>
-</span><span id="line-479">        <span class="n">directory</span><span class="o">.</span><span class="n">rmdir</span><span class="p">()</span>
-</span><span id="line-480">        <span class="n">directory</span> <span class="o">=</span> <span class="n">directory</span><span class="o">.</span><span class="n">parent</span>
+</span><span id="line-472">
+</span><span id="line-473">
+</span><span id="line-474"><span class="k">def</span><span class="w"> </span><span class="nf">_prune_empty_dirs</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-475">    <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+</span><span id="line-476">    <span class="k">while</span> <span class="p">(</span>
+</span><span id="line-477">        <span class="n">directory</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">!=</span> <span class="n">root</span>
+</span><span id="line-478">        <span class="ow">and</span> <span class="n">directory</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span>
+</span><span id="line-479">        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">directory</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
+</span><span id="line-480">    <span class="p">):</span>
+</span><span id="line-481">        <span class="n">directory</span><span class="o">.</span><span class="n">rmdir</span><span class="p">()</span>
+</span><span id="line-482">        <span class="n">directory</span> <span class="o">=</span> <span class="n">directory</span><span class="o">.</span><span class="n">parent</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -683,7 +685,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=9fc46840"></script>
+    <script src="../../_static/documentation_options.js?v=544df88d"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
