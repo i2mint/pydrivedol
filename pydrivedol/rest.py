@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import unicodedata
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -448,6 +449,30 @@ def sync_to_dir(
     folder.check_access()
     listing = folder.refresh()._index  # everything the folder exposes
     report = SyncReport()
+    listed = {_fold(p) for p in listing}
+    # two index entries one disk file stood for (a mirror written before names were
+    # folded by case and Unicode form): whichever wrote last holds it, so the one still
+    # listed is fetched again rather than trusted as unchanged
+    shared = {k for k, n in Counter(_fold(p) for p in files).items() if n > 1}
+    for path in [p for p in files if p not in listing and _fold(p) in listed]:
+        files.pop(path)  # another name of a listed file, not a file of its own
+    # prune first: a file that leaves the listing may hold the name of a folder that
+    # comes back (``sub`` moved aside, then the file ``sub`` deleted), so it must be
+    # gone before that folder's files are written
+    if prune:
+        if not listing:
+            raise ValueError("refusing to prune: the folder listing is empty")
+        if index.get("recursive", folder.recursive) != folder.recursive:
+            raise ValueError(
+                "refusing to prune: `recursive` differs from the last sync"
+            )
+        for path in sorted(set(files) - set(listing)):
+            target = dest / path
+            if _inside(dest, target):
+                target.unlink(missing_ok=True)
+                _prune_empty_dirs(target.parent, dest)
+            files.pop(path)
+            report.removed.append(path)
     mirrored_md5: dict[
         str, str
     ] = {}  # md5 -> a path already mirrored with that content
@@ -470,7 +495,12 @@ def sync_to_dir(
             report.failed[path] = "path escapes the destination"
             continue
         token = _change_token(meta := folder.meta(path))
-        if local.is_file() and files.get(path) == token and token is not None:
+        if (
+            local.is_file()
+            and files.get(path) == token
+            and token is not None
+            and _fold(path) not in shared
+        ):
             report.unchanged.append(path)
             continue
         existed = local.is_file()
@@ -489,20 +519,6 @@ def sync_to_dir(
             mirrored_md5.setdefault(md5, path)
         files[path] = token
         _save_index(index_path, index)  # survives an interrupted run
-    if prune:
-        if not listing:
-            raise ValueError("refusing to prune: the folder listing is empty")
-        if index.get("recursive", folder.recursive) != folder.recursive:
-            raise ValueError(
-                "refusing to prune: `recursive` differs from the last sync"
-            )
-        for path in sorted(set(files) - set(listing)):
-            target = dest / path
-            if _inside(dest, target):
-                target.unlink(missing_ok=True)
-                _prune_empty_dirs(target.parent, dest)
-            files.pop(path)
-            report.removed.append(path)
     index["recursive"] = folder.recursive
     _save_index(index_path, index)
     return report

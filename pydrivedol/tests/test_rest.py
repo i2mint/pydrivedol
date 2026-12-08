@@ -301,3 +301,38 @@ def test_names_that_differ_only_in_unicode_form_get_two_local_names(drive):
     names = list(PublicDriveFolder(FOLDER, session=drive))
     folded = [unicodedata.normalize("NFC", n).casefold() for n in names]
     assert len(set(folded)) == len(folded)
+
+
+def test_a_folder_moved_aside_comes_back_in_one_run_when_the_file_goes(drive, tmp_path):
+    """The file ``sub`` must be pruned before the folder ``sub``'s files are written."""
+    drive.tree["ROOT123456"].insert(0, _item("f", "sub", b"F"))
+    drive.blobs["f"] = b"F"
+    first = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert not first.failed and (tmp_path / "sub").is_file()
+    drive.tree["ROOT123456"] = [i for i in drive.tree["ROOT123456"] if i["id"] != "f"]
+    again = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert not again.failed
+    assert (tmp_path / "sub" / "c.mp3").read_bytes() == b"CC"
+    assert not [p for p in tmp_path.iterdir() if p.name.startswith("sub~")]
+
+
+def test_a_mirror_that_stored_two_unicode_forms_as_one_file_is_repaired(drive, tmp_path):
+    """Written before names were folded: ``café.txt`` in NFC and NFD were two index
+    entries but one file on macOS, holding whichever wrote last. The listed name is
+    fetched again, and the other name is dropped from the index, never unlinked."""
+    import unicodedata
+
+    nfc, nfd = (unicodedata.normalize(f, "café.txt") for f in ("NFC", "NFD"))
+    drive.tree["ROOT123456"].append(_item("n1", nfc, b"one"))
+    drive.blobs["n1"] = b"one"
+    sync_to_dir(FOLDER, tmp_path, session=drive)
+    index_path = tmp_path / ".pydrivedol" / "index.json"
+    index = json.loads(index_path.read_text())
+    index["files"][nfd] = index["files"][nfc]  # what the old naming left behind
+    index_path.write_text(json.dumps(index))
+    (tmp_path / nfc).write_bytes(b"the other file's bytes")
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert (tmp_path / nfc).read_bytes() == b"one" and nfc in r.changed
+    assert nfd not in json.loads(index_path.read_text())["files"]
+    again = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert nfc in again.unchanged  # repaired once, not fetched on every run
