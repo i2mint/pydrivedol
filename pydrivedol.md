@@ -1,4 +1,4 @@
-> built 2026-12-08 14:05 UTC from 5de9244 (master) · pydrivedol 0.0.14. Details: build_info.json
+> built 2026-12-08 14:07 UTC from acf4ea3 (master) · pydrivedol 0.0.15. Details: build_info.json
 
 # index.html.md
 
@@ -1255,18 +1255,18 @@ from the indexed one. A file that fails to download is reported in
 
 # About this build
 
-This documentation was built on **2026-12-08 14:05 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/5de9244e586dd138e23a3e6cd1d5316f4e2526e4"><code>5de9244</code></a> on branch <code>master</code>, for **pydrivedol 0.0.14** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:07 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/acf4ea3bafa0d4e1265b016dadd41875b288678c"><code>acf4ea3</code></a> on branch <code>master</code>, for **pydrivedol 0.0.15** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.14) is behind the latest release on PyPI (0.0.15): `pip install pydrivedol` gives newer code than these docs describe.
+- The documented version (0.0.15) is behind the latest release on PyPI (0.0.16): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/5de9244e586dd138e23a3e6cd1d5316f4e2526e4"><code>5de9244e586dd138e23a3e6cd1d5316f4e2526e4</code></a> |
+| Commit              | <a href="https://github.com/i2mint/pydrivedol/commit/acf4ea3bafa0d4e1265b016dadd41875b288678c"><code>acf4ea3bafa0d4e1265b016dadd41875b288678c</code></a> |
 | Branch              | <code>master</code>                                                                                                                                      |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -1277,9 +1277,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/pydrivedol</code>                                                             |
-| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/48076953089">48076953089</a>    |
+| Run          | <a href="https://github.com/i2mint/pydrivedol/actions/runs/48077538620">48077538620</a>    |
 | Ref          | <code>refs/heads/master</code>                                                             |
-| Event commit | <code>5de9244e586dd138e23a3e6cd1d5316f4e2526e4</code> (in the history of the built commit) |
+| Event commit | <code>acf4ea3bafa0d4e1265b016dadd41875b288678c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -1304,13 +1304,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.15/">0.0.15</a>, newer than the documented version (0.0.14).
+Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.16/">0.0.16</a>, newer than the documented version (0.0.15).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 5de9244e586dd138e23a3e6cd1d5316f4e2526e4
+git checkout acf4ea3bafa0d4e1265b016dadd41875b288678c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
