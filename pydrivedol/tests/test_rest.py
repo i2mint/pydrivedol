@@ -258,3 +258,46 @@ def test_dedupe_with_prune_does_not_delete_the_kept_twin(drive, tmp_path):
     _with_case_duplicate(drive)
     r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5", prune=True)
     assert r.removed == [] and (tmp_path / "a.mp3").exists() and r.duplicates == {"A~a2.MP3": "a.mp3"}
+
+
+def _listing_within(seconds, fn):
+    """Run ``fn`` in a thread, failing the test if it does not finish (a hang)."""
+    import threading
+
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("v", fn()), daemon=True)
+    t.start()
+    t.join(seconds)
+    assert not t.is_alive(), "the listing did not finish"
+    return out["v"]
+
+
+def test_a_file_listed_before_a_folder_of_its_name_moves_the_folder_aside(drive):
+    """A file ``sub`` listed before the folder ``sub``: renaming only the file under it
+    could never free a name its folder blocks, so the listing hung. The folder's files
+    now share one new folder name."""
+    drive.tree["ROOT123456"].insert(0, _item("f", "sub", b"F"))
+    names = _listing_within(5, lambda: list(PublicDriveFolder(FOLDER, session=drive)))
+    assert "sub" in names
+    moved = [n for n in names if n.endswith(("/c.mp3", "/d.mp3"))]
+    assert len(moved) == 2 and len({n.rsplit("/", 1)[0] for n in moved}) == 1
+    assert not any(n.startswith("sub/") for n in moved)
+
+
+def test_the_reserved_names_match_in_any_case(drive):
+    drive.tree["ROOT123456"] += [
+        _item("r", ".PYDRIVEDOL", b"r"),
+        _item("p", "a.mp3.PYDRIVEDOL-PART", b"p"),
+    ]
+    names = set(PublicDriveFolder(FOLDER, session=drive))
+    assert {"_.PYDRIVEDOL", "_a.mp3.PYDRIVEDOL-PART"} <= names
+
+
+def test_names_that_differ_only_in_unicode_form_get_two_local_names(drive):
+    import unicodedata
+
+    nfc, nfd = (unicodedata.normalize(f, "café.txt") for f in ("NFC", "NFD"))
+    drive.tree["ROOT123456"] += [_item("n1", nfc, b"1"), _item("n2", nfd, b"2")]
+    names = list(PublicDriveFolder(FOLDER, session=drive))
+    folded = [unicodedata.normalize("NFC", n).casefold() for n in names]
+    assert len(set(folded)) == len(folded)

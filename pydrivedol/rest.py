@@ -13,8 +13,10 @@ key; a private folder works the same way with an authorized session (for instanc
 >>> report.added, report.changed, report.unchanged            # doctest: +SKIP
 """
 
+import hashlib
 import json
 import os
+import unicodedata
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -97,20 +99,37 @@ def _as_filter(include) -> Callable[[dict], bool]:
     return lambda meta: meta["name"].lower().endswith(suffixes)
 
 
+def _fold(path: str) -> str:
+    """What two paths must differ in to be two files on a macOS or Windows disk: case
+    and Unicode normalization (``café`` typed as NFC or NFD is one name there)."""
+    return unicodedata.normalize("NFC", path).casefold()
+
+
 def _safe_name(name: str) -> str:
-    """A Drive name as one path component (Drive allows ``/`` and ``..`` in names)."""
-    name = name.replace("/", "_").replace("\\", "_")
-    reserved = ("", ".", "..", _RESERVED_NAME)
-    return "_" + name if name in reserved or name.endswith(PART_SUFFIX) else name
+    """A Drive name as one path component (Drive allows ``/``, ``..`` and NUL in names).
+
+    >>> [_safe_name(n) for n in ("a/b", "..", ".PYDRIVEDOL", "x.mp3.PYDRIVEDOL-PART")]
+    ['a_b', '_..', '_.PYDRIVEDOL', '_x.mp3.PYDRIVEDOL-PART']
+    """
+    name = name.replace("/", "_").replace("\\", "_").replace("\0", "_")
+    folded = _fold(name)
+    reserved = ("", ".", "..", _fold(_RESERVED_NAME))
+    if folded in reserved or folded.endswith(_fold(PART_SUFFIX)):
+        return "_" + name
+    return name
 
 
 def _is_free(path: str, taken: set) -> bool:
     """No taken file has this path (any case), and it is not inside a taken file."""
-    key = path.casefold()
+    key = _fold(path)
     if key in taken or key + "/" in taken:
         return False
     parts = key.split("/")
     return not any("/".join(parts[:i]) in taken for i in range(1, len(parts)))
+
+
+def _tag(text: str) -> str:
+    return "~" + hashlib.sha256(text.encode()).hexdigest()[:6]
 
 
 class PublicDriveFolder(Mapping):
@@ -220,16 +239,34 @@ class PublicDriveFolder(Mapping):
         path is also a directory prefix of another.
         """
         index: dict[str, dict] = {}
-        taken: set[str] = set()  # casefolded file paths and directory prefixes
+        taken: set[str] = set()  # folded file paths and directory prefixes
+        folders: dict[str, str] = {}  # folded folder path as listed -> the path it got
+
+        def placed(path: str) -> str:
+            """``path`` with each folder moved aside where a file already has its name
+            (renaming only the file could never free a name its folder blocks)."""
+            parts, out = path.split("/"), ""
+            for i, part in enumerate(parts[:-1]):
+                listed = _fold("/".join(parts[: i + 1]))
+                if listed not in folders:
+                    candidate, n = out + part, 0
+                    while _fold(candidate) in taken:  # a file has this folder's name
+                        candidate = out + part + _tag(listed) + (f"~{n}" if n else "")
+                        n += 1
+                    folders[listed] = candidate
+                out = folders[listed] + "/"
+            return out + parts[-1]
+
         for path, item in self._walk(self.folder_id):
+            path = placed(path)
             candidate, n = path, 0
             while not _is_free(candidate, taken):
                 stem, dot, ext = path.rpartition(".")
                 tag = f"~{item['id'][:6]}" + (f"~{n}" if n else "")
                 candidate = f"{stem}{tag}.{ext}" if dot else f"{path}{tag}"
                 n += 1
-            taken.add(candidate.casefold())
-            parts = candidate.casefold().split("/")
+            taken.add(_fold(candidate))
+            parts = _fold(candidate).split("/")
             taken.update("/".join(parts[:i]) + "/" for i in range(1, len(parts)))
             index[candidate] = item
         return index
