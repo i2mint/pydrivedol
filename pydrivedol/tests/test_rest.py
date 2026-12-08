@@ -258,3 +258,111 @@ def test_dedupe_with_prune_does_not_delete_the_kept_twin(drive, tmp_path):
     _with_case_duplicate(drive)
     r = sync_to_dir(FOLDER, tmp_path, session=drive, include=".mp3", dedupe="md5", prune=True)
     assert r.removed == [] and (tmp_path / "a.mp3").exists() and r.duplicates == {"A~a2.MP3": "a.mp3"}
+
+
+def _listing_within(seconds, fn):
+    """Run ``fn`` in a thread, failing the test if it does not finish (a hang)."""
+    import threading
+
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("v", fn()), daemon=True)
+    t.start()
+    t.join(seconds)
+    assert not t.is_alive(), "the listing did not finish"
+    return out["v"]
+
+
+def test_a_file_listed_before_a_folder_of_its_name_moves_the_folder_aside(drive):
+    """A file ``sub`` listed before the folder ``sub``: renaming only the file under it
+    could never free a name its folder blocks, so the listing hung. The folder's files
+    now share one new folder name."""
+    drive.tree["ROOT123456"].insert(0, _item("f", "sub", b"F"))
+    names = _listing_within(5, lambda: list(PublicDriveFolder(FOLDER, session=drive)))
+    assert "sub" in names
+    moved = [n for n in names if n.endswith(("/c.mp3", "/d.mp3"))]
+    assert len(moved) == 2 and len({n.rsplit("/", 1)[0] for n in moved}) == 1
+    assert not any(n.startswith("sub/") for n in moved)
+
+
+def test_the_reserved_names_match_in_any_case(drive):
+    drive.tree["ROOT123456"] += [
+        _item("r", ".PYDRIVEDOL", b"r"),
+        _item("p", "a.mp3.PYDRIVEDOL-PART", b"p"),
+    ]
+    names = set(PublicDriveFolder(FOLDER, session=drive))
+    assert {"_.PYDRIVEDOL", "_a.mp3.PYDRIVEDOL-PART"} <= names
+
+
+def test_names_that_differ_only_in_unicode_form_get_two_local_names(drive):
+    import unicodedata
+
+    nfc, nfd = (unicodedata.normalize(f, "café.txt") for f in ("NFC", "NFD"))
+    drive.tree["ROOT123456"] += [_item("n1", nfc, b"1"), _item("n2", nfd, b"2")]
+    names = list(PublicDriveFolder(FOLDER, session=drive))
+    folded = [unicodedata.normalize("NFC", n).casefold() for n in names]
+    assert len(set(folded)) == len(folded)
+
+
+def test_a_folder_moved_aside_comes_back_in_one_run_when_the_file_goes(drive, tmp_path):
+    """The file ``sub`` must be pruned before the folder ``sub``'s files are written."""
+    drive.tree["ROOT123456"].insert(0, _item("f", "sub", b"F"))
+    drive.blobs["f"] = b"F"
+    first = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert not first.failed and (tmp_path / "sub").is_file()
+    drive.tree["ROOT123456"] = [i for i in drive.tree["ROOT123456"] if i["id"] != "f"]
+    again = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert not again.failed
+    assert (tmp_path / "sub" / "c.mp3").read_bytes() == b"CC"
+    assert not [p for p in tmp_path.iterdir() if p.name.startswith("sub~")]
+
+
+def _old_mirror_with_two_forms(drive, tmp_path):
+    """A mirror the old naming wrote: ``café.txt`` in NFC and NFD as two index entries.
+    Returns ``(nfc, nfd, index_path)``, or skips where the two are not one disk file."""
+    import os
+    import unicodedata
+
+    nfc, nfd = (unicodedata.normalize(f, "café.txt") for f in ("NFC", "NFD"))
+    drive.tree["ROOT123456"].append(_item("n1", nfc, b"one"))
+    drive.blobs["n1"] = b"one"
+    sync_to_dir(FOLDER, tmp_path, session=drive)
+    if not (tmp_path / nfd).exists() or not os.path.samefile(tmp_path / nfc, tmp_path / nfd):
+        pytest.skip("this disk keeps NFC and NFD names apart")
+    index_path = tmp_path / ".pydrivedol" / "index.json"
+    index = json.loads(index_path.read_text())
+    index["files"][nfd] = index["files"][nfc]
+    index_path.write_text(json.dumps(index))
+    (tmp_path / nfc).write_bytes(b"the other file's bytes")
+    return nfc, nfd, index_path
+
+
+def test_a_mirror_that_stored_two_unicode_forms_as_one_file_is_repaired(drive, tmp_path):
+    """The listed name is fetched again, and the other name is dropped from the index,
+    never unlinked (on this disk it is the listed file)."""
+    nfc, nfd, index_path = _old_mirror_with_two_forms(drive, tmp_path)
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert (tmp_path / nfc).read_bytes() == b"one" and nfc in r.changed
+    assert nfd not in json.loads(index_path.read_text())["files"]
+    again = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert nfc in again.unchanged  # repaired once, not fetched on every run
+
+
+def test_a_failed_repair_download_is_tried_again_next_run(drive, tmp_path):
+    nfc, _, _ = _old_mirror_with_two_forms(drive, tmp_path)
+    drive.fail.add("n1")
+    assert nfc in sync_to_dir(FOLDER, tmp_path, session=drive).failed
+    drive.fail.discard("n1")
+    r = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert nfc in r.changed and (tmp_path / nfc).read_bytes() == b"one"
+
+
+def test_on_a_case_sensitive_disk_a_renamed_file_leaves_its_old_name_to_prune(drive, tmp_path):
+    drive.tree["ROOT123456"].append(_item("p", "Photo.jpg", b"P"))
+    drive.blobs["p"] = b"P"
+    sync_to_dir(FOLDER, tmp_path, session=drive)
+    if (tmp_path / "photo.jpg").exists():
+        pytest.skip("this disk folds case")
+    drive.tree["ROOT123456"][-1] = _item("p", "photo.jpg", b"P")
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert "Photo.jpg" in r.removed and not (tmp_path / "Photo.jpg").exists()
+    assert (tmp_path / "photo.jpg").read_bytes() == b"P"
