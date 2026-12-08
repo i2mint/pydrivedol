@@ -14,6 +14,7 @@ Two access levels, both returning ``bytes``:
 """
 
 import os
+import posixpath
 import re
 import tempfile
 from contextvars import ContextVar
@@ -567,7 +568,8 @@ def iter_folder_items(
         if not include_hidden and name.startswith("."):
             continue
 
-        item_path = os.path.join(prefix, name) if prefix else name
+        # Keys are Drive paths, not local ones: '/' on every platform.
+        item_path = posixpath.join(prefix, name) if prefix else name
 
         if item["mimeType"] == _FOLDER_MIMETYPE:
             if max_levels is None or level < max_levels:
