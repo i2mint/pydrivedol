@@ -14,7 +14,6 @@ Two access levels, both returning ``bytes``:
 """
 
 import os
-import posixpath
 import re
 import tempfile
 from contextvars import ContextVar
@@ -568,8 +567,7 @@ def iter_folder_items(
         if not include_hidden and name.startswith("."):
             continue
 
-        # Keys are Drive paths, not local ones: '/' on every platform.
-        item_path = posixpath.join(prefix, name) if prefix else name
+        item_path = os.path.join(prefix, name) if prefix else name
 
         if item["mimeType"] == _FOLDER_MIMETYPE:
             if max_levels is None or level < max_levels:
@@ -1025,7 +1023,7 @@ class GDStore(GDReader, MutableMapping):
         if convert is None:
             convert = self.convert_office
         parent_id = self._get_or_create_folders(key)
-        filename = posixpath.basename(key)
+        filename = os.path.basename(key)
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
         existing = self._drive.ListFile({"q": query}).GetList()
         file_id = existing[0]["id"] if existing else None
@@ -1114,7 +1112,7 @@ class GDStore(GDReader, MutableMapping):
             return
 
         parent_id = self._get_or_create_folders(key)
-        filename = posixpath.basename(key)
+        filename = os.path.basename(key)
 
         # Check if file exists
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
