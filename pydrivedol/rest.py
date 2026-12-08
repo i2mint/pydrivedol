@@ -499,11 +499,7 @@ def sync_to_dir(
             report.failed[path] = "path escapes the destination"
             continue
         token = _change_token(meta := folder.meta(path))
-        if (
-            local.is_file()
-            and files.get(path) == token
-            and token is not None
-        ):
+        if local.is_file() and files.get(path) == token and token is not None:
             report.unchanged.append(path)
             continue
         existed = local.is_file()
