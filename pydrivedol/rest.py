@@ -17,7 +17,6 @@ import hashlib
 import json
 import os
 import unicodedata
-from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -449,13 +448,18 @@ def sync_to_dir(
     folder.check_access()
     listing = folder.refresh()._index  # everything the folder exposes
     report = SyncReport()
-    listed = {_fold(p) for p in listing}
-    # two index entries one disk file stood for (a mirror written before names were
-    # folded by case and Unicode form): whichever wrote last holds it, so the one still
-    # listed is fetched again rather than trusted as unchanged
-    shared = {k for k, n in Counter(_fold(p) for p in files).items() if n > 1}
+    listed = {_fold(p): p for p in listing}
+    # A mirror written before names were folded by case and Unicode form may hold two
+    # index entries for ONE disk file (``café.txt`` in NFC and NFD on macOS), holding
+    # whichever wrote last. The other name is dropped from the index, never unlinked
+    # (it is the listed file), and the listed one loses its entry, so it is fetched
+    # again, and again next run if that download fails. Where the two names are two
+    # files (a case-sensitive disk), the stale one is left for prune.
     for path in [p for p in files if p not in listing and _fold(p) in listed]:
-        files.pop(path)  # another name of a listed file, not a file of its own
+        twin = listed[_fold(path)]
+        if _same_file(dest / path, dest / twin):
+            files.pop(path)
+            files.pop(twin, None)
     # prune first: a file that leaves the listing may hold the name of a folder that
     # comes back (``sub`` moved aside, then the file ``sub`` deleted), so it must be
     # gone before that folder's files are written
@@ -499,7 +503,6 @@ def sync_to_dir(
             local.is_file()
             and files.get(path) == token
             and token is not None
-            and _fold(path) not in shared
         ):
             report.unchanged.append(path)
             continue
@@ -522,6 +525,14 @@ def sync_to_dir(
     index["recursive"] = folder.recursive
     _save_index(index_path, index)
     return report
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    """Both exist and are one file on this disk (one name folding to the other)."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
 
 
 def _prune_empty_dirs(directory: Path, root: Path) -> None:

@@ -316,23 +316,53 @@ def test_a_folder_moved_aside_comes_back_in_one_run_when_the_file_goes(drive, tm
     assert not [p for p in tmp_path.iterdir() if p.name.startswith("sub~")]
 
 
-def test_a_mirror_that_stored_two_unicode_forms_as_one_file_is_repaired(drive, tmp_path):
-    """Written before names were folded: ``café.txt`` in NFC and NFD were two index
-    entries but one file on macOS, holding whichever wrote last. The listed name is
-    fetched again, and the other name is dropped from the index, never unlinked."""
+def _old_mirror_with_two_forms(drive, tmp_path):
+    """A mirror the old naming wrote: ``café.txt`` in NFC and NFD as two index entries.
+    Returns ``(nfc, nfd, index_path)``, or skips where the two are not one disk file."""
+    import os
     import unicodedata
 
     nfc, nfd = (unicodedata.normalize(f, "café.txt") for f in ("NFC", "NFD"))
     drive.tree["ROOT123456"].append(_item("n1", nfc, b"one"))
     drive.blobs["n1"] = b"one"
     sync_to_dir(FOLDER, tmp_path, session=drive)
+    if not (tmp_path / nfd).exists() or not os.path.samefile(tmp_path / nfc, tmp_path / nfd):
+        pytest.skip("this disk keeps NFC and NFD names apart")
     index_path = tmp_path / ".pydrivedol" / "index.json"
     index = json.loads(index_path.read_text())
-    index["files"][nfd] = index["files"][nfc]  # what the old naming left behind
+    index["files"][nfd] = index["files"][nfc]
     index_path.write_text(json.dumps(index))
     (tmp_path / nfc).write_bytes(b"the other file's bytes")
+    return nfc, nfd, index_path
+
+
+def test_a_mirror_that_stored_two_unicode_forms_as_one_file_is_repaired(drive, tmp_path):
+    """The listed name is fetched again, and the other name is dropped from the index,
+    never unlinked (on this disk it is the listed file)."""
+    nfc, nfd, index_path = _old_mirror_with_two_forms(drive, tmp_path)
     r = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
     assert (tmp_path / nfc).read_bytes() == b"one" and nfc in r.changed
     assert nfd not in json.loads(index_path.read_text())["files"]
     again = sync_to_dir(FOLDER, tmp_path, session=drive)
     assert nfc in again.unchanged  # repaired once, not fetched on every run
+
+
+def test_a_failed_repair_download_is_tried_again_next_run(drive, tmp_path):
+    nfc, _, _ = _old_mirror_with_two_forms(drive, tmp_path)
+    drive.fail.add("n1")
+    assert nfc in sync_to_dir(FOLDER, tmp_path, session=drive).failed
+    drive.fail.discard("n1")
+    r = sync_to_dir(FOLDER, tmp_path, session=drive)
+    assert nfc in r.changed and (tmp_path / nfc).read_bytes() == b"one"
+
+
+def test_on_a_case_sensitive_disk_a_renamed_file_leaves_its_old_name_to_prune(drive, tmp_path):
+    drive.tree["ROOT123456"].append(_item("p", "Photo.jpg", b"P"))
+    drive.blobs["p"] = b"P"
+    sync_to_dir(FOLDER, tmp_path, session=drive)
+    if (tmp_path / "photo.jpg").exists():
+        pytest.skip("this disk folds case")
+    drive.tree["ROOT123456"][-1] = _item("p", "photo.jpg", b"P")
+    r = sync_to_dir(FOLDER, tmp_path, session=drive, prune=True)
+    assert "Photo.jpg" in r.removed and not (tmp_path / "Photo.jpg").exists()
+    assert (tmp_path / "photo.jpg").read_bytes() == b"P"
