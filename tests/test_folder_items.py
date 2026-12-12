@@ -98,3 +98,27 @@ def test_listed_keys_use_forward_slashes_on_every_platform(monkeypatch):
     monkeypatch.setattr(os, "path", ntpath)  # what the listing would join with on Windows
     keys = dict(iter_folder_items(_Drive(), "root"))
     assert "sub/b.txt" in keys and not any("\\" in k for k in keys)
+
+
+def test_write_lookups_also_ask_for_shared_drive_items():
+    """A lookup that misses on a shared drive makes a write create a duplicate (#26)."""
+    from pydrivedol import base
+
+    class Drive(_Drive):
+        def ListFile(self, params):
+            self.list_calls.append(params)
+            return _List([])
+
+        def CreateFile(self, *a, **k):
+            raise RuntimeError("stop after the lookups")
+
+    drive = Drive()
+    store = base.GDStore.__new__(base.GDStore)
+    store._drive = drive
+    store.folder_id = "root"
+    try:
+        store._get_or_create_folders("a/b.txt")
+    except Exception:
+        pass
+    assert drive.list_calls
+    assert all(p.get("corpora") == "allDrives" for p in drive.list_calls)

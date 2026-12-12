@@ -520,7 +520,8 @@ def get_metadata(url_or_id: str, *, drive, fields=DEFAULT_METADATA_FIELDS) -> di
 _LISTING_REQUIRED_FIELDS = ("id", "title", "mimeType")
 
 
-#: Without these Drive v2 leaves out every item that lives on a shared drive, and a
+#: ``corpora`` is the load-bearing key (PyDrive2 adds the other two itself). Without it
+#: Drive v2 leaves out every item that lives on a shared drive, and a
 #: listing reports an empty folder instead of an error. Harmless for a My Drive folder.
 _SHARED_DRIVE_PARAMS = {
     "supportsAllDrives": True,
@@ -1036,7 +1037,7 @@ class GDStore(GDReader, MutableMapping):
         parent_id = self._get_or_create_folders(key)
         filename = posixpath.basename(key)
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
-        existing = self._drive.ListFile({"q": query}).GetList()
+        existing = self._drive.ListFile(_listing_params(query, None)).GetList()
         file_id = existing[0]["id"] if existing else None
         gfile = _upload_converting(
             self._drive,
@@ -1081,7 +1082,7 @@ class GDStore(GDReader, MutableMapping):
                 f"and mimeType='application/vnd.google-apps.folder' "
                 f"and trashed=false"
             )
-            folders = self._drive.ListFile({"q": query}).GetList()
+            folders = self._drive.ListFile(_listing_params(query, None)).GetList()
 
             if folders:
                 current_id = folders[0]["id"]
@@ -1127,7 +1128,7 @@ class GDStore(GDReader, MutableMapping):
 
         # Check if file exists
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
-        files = self._drive.ListFile({"q": query}).GetList()
+        files = self._drive.ListFile(_listing_params(query, None)).GetList()
 
         if files:
             # Update existing
