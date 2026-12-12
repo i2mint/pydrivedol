@@ -77,3 +77,48 @@ def test_reader_metadata_comes_from_the_cached_listing():
         pass
     else:
         raise AssertionError("expected KeyError")
+
+
+def test_listing_asks_for_shared_drive_items():
+    """Without these flags Drive v2 reports an empty folder on a shared drive (#26)."""
+    drive = _Drive()
+    list(iter_folder_items(drive, "root"))
+    assert drive.list_calls  # every listing call, nested folders included
+    for params in drive.list_calls:
+        assert params["supportsAllDrives"] is True
+        assert params["includeItemsFromAllDrives"] is True
+        assert params["corpora"] == "allDrives"
+
+
+def test_listed_keys_use_forward_slashes_on_every_platform(monkeypatch):
+    """Keys are Drive paths: a Windows ``os.path.join`` would give ``sub\\b.txt`` (#25)."""
+    import ntpath
+    import os
+
+    monkeypatch.setattr(os, "path", ntpath)  # what the listing would join with on Windows
+    keys = dict(iter_folder_items(_Drive(), "root"))
+    assert "sub/b.txt" in keys and not any("\\" in k for k in keys)
+
+
+def test_write_lookups_also_ask_for_shared_drive_items():
+    """A lookup that misses on a shared drive makes a write create a duplicate (#26)."""
+    from pydrivedol import base
+
+    class Drive(_Drive):
+        def ListFile(self, params):
+            self.list_calls.append(params)
+            return _List([])
+
+        def CreateFile(self, *a, **k):
+            raise RuntimeError("stop after the lookups")
+
+    drive = Drive()
+    store = base.GDStore.__new__(base.GDStore)
+    store._drive = drive
+    store.folder_id = "root"
+    try:
+        store._get_or_create_folders("a/b.txt")
+    except Exception:
+        pass
+    assert drive.list_calls
+    assert all(p.get("corpora") == "allDrives" for p in drive.list_calls)

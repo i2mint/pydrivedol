@@ -462,8 +462,8 @@ def test_gdfiles_needs_no_pydrive2_import(fake_drive, monkeypatch):
 # =============================================================================
 
 
-# GDReader keys are built with os.path.join, so the separator is the platform's.
-NESTED_KEY = os.path.join('sub', 'nested.csv')
+# GDReader keys are Drive paths: ``/`` on every platform.
+NESTED_KEY = 'sub/nested.csv'
 
 
 def test_gdreader_getitem_returns_exact_bytes(fake_drive, monkeypatch):
