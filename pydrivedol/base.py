@@ -14,6 +14,7 @@ Two access levels, both returning ``bytes``:
 """
 
 import os
+import posixpath
 import re
 import tempfile
 from contextvars import ContextVar
@@ -519,9 +520,18 @@ def get_metadata(url_or_id: str, *, drive, fields=DEFAULT_METADATA_FIELDS) -> di
 _LISTING_REQUIRED_FIELDS = ("id", "title", "mimeType")
 
 
+#: Without these Drive v2 leaves out every item that lives on a shared drive, and a
+#: listing reports an empty folder instead of an error. Harmless for a My Drive folder.
+_SHARED_DRIVE_PARAMS = {
+    "supportsAllDrives": True,
+    "includeItemsFromAllDrives": True,
+    "corpora": "allDrives",
+}
+
+
 def _listing_params(query: str, fields) -> dict:
-    """The ``ListFile`` parameters: ``q``, plus a partial-response ``fields`` when given."""
-    params = {"q": query}
+    """The ``ListFile`` parameters: ``q``, shared-drive flags, and ``fields`` when given."""
+    params = {"q": query, **_SHARED_DRIVE_PARAMS}
     if fields:
         wanted = dict.fromkeys((*_LISTING_REQUIRED_FIELDS, *fields))
         params["fields"] = f"nextPageToken,items({','.join(wanted)})"
@@ -567,7 +577,8 @@ def iter_folder_items(
         if not include_hidden and name.startswith("."):
             continue
 
-        item_path = os.path.join(prefix, name) if prefix else name
+        # Drive paths, not local ones: always ``/``, whatever the platform.
+        item_path = posixpath.join(prefix, name) if prefix else name
 
         if item["mimeType"] == _FOLDER_MIMETYPE:
             if max_levels is None or level < max_levels:
@@ -1023,7 +1034,7 @@ class GDStore(GDReader, MutableMapping):
         if convert is None:
             convert = self.convert_office
         parent_id = self._get_or_create_folders(key)
-        filename = os.path.basename(key)
+        filename = posixpath.basename(key)
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
         existing = self._drive.ListFile({"q": query}).GetList()
         file_id = existing[0]["id"] if existing else None
@@ -1112,7 +1123,7 @@ class GDStore(GDReader, MutableMapping):
             return
 
         parent_id = self._get_or_create_folders(key)
-        filename = os.path.basename(key)
+        filename = posixpath.basename(key)
 
         # Check if file exists
         query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
