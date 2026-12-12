@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T14:07:54Z",
+  "built_at": "2026-12-12T10:54:12Z",
   "package": {
     "name": "pydrivedol",
-    "version": "0.0.15",
+    "version": "0.0.16",
     "display_name": "pydrivedol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "acf4ea3bafa0d4e1265b016dadd41875b288678c",
-    "short_commit": "acf4ea3",
+    "commit": "9c0f6d256aecc8062a4808d53367945466cf1eec",
+    "short_commit": "9c0f6d2",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pydrivedol",
-    "commit_url": "https://github.com/i2mint/pydrivedol/commit/acf4ea3bafa0d4e1265b016dadd41875b288678c",
+    "commit_url": "https://github.com/i2mint/pydrivedol/commit/9c0f6d256aecc8062a4808d53367945466cf1eec",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pydrivedol",
-    "sha": "acf4ea3bafa0d4e1265b016dadd41875b288678c",
+    "sha": "9c0f6d256aecc8062a4808d53367945466cf1eec",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "48077538620",
-    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/48077538620",
+    "run_id": "48965484245",
+    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/48965484245",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.16",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout acf4ea3bafa0d4e1265b016dadd41875b288678c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout 9c0f6d256aecc8062a4808d53367945466cf1eec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.15) is behind the latest release on PyPI (0.0.16): `pip install pydrivedol` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
