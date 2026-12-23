@@ -13,6 +13,7 @@ Two access levels, both returning ``bytes``:
 
 """
 
+import json
 import os
 import posixpath
 import re
@@ -340,12 +341,40 @@ def _require_pydrive2():
         )
 
 
+def _is_client_secrets_file(path: str) -> bool:
+    """Whether ``path`` holds a client secrets JSON, as downloaded from Google Cloud."""
+    try:
+        content = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(content, dict) and ("installed" in content or "web" in content)
+
+
+def _saved_login_file(client_secrets_file: str) -> str:
+    """Where the login obtained with ``client_secrets_file`` is saved.
+
+    >>> _saved_login_file("client_secrets.json")
+    'client_secrets.login.json'
+    """
+    root, ext = os.path.splitext(client_secrets_file)
+    return f"{root}.login{ext}"
+
+
 def _init_google_drive(
     credentials_file: str = "client_secrets.json",
     settings_file: str = "settings.yaml",
 ):
-    """Initialize and authenticate Google Drive."""
-    gauth = GoogleAuth()
+    """Initialize and authenticate Google Drive.
+
+    ``credentials_file`` is the client secrets downloaded from Google Cloud: the login they
+    lead to is saved beside them (see ``_saved_login_file``). It may also be a saved login
+    itself, which is then used and kept up to date.
+    """
+    gauth = GoogleAuth(settings_file)
+    if _is_client_secrets_file(credentials_file):
+        # A new dict: gauth.settings may be the class's shared defaults
+        gauth.settings = {**gauth.settings, "client_config_file": credentials_file}
+        credentials_file = _saved_login_file(credentials_file)
     gauth.LoadCredentialsFile(credentials_file)
 
     if gauth.credentials is None:
@@ -857,8 +886,10 @@ class GDReader(Mapping):
         Args:
             folder_url: Google Drive folder URL
             max_levels: Recursion depth (None=infinite, 0=files only)
-            credentials_file: OAuth2 credentials path
-            settings_file: Auth settings path
+            credentials_file: the OAuth client secrets downloaded from Google Cloud. The
+                login is saved beside it (``client_secrets.login.json``). A saved login
+                file is accepted too.
+            settings_file: PyDrive2 settings (optional; ignored when there is no such file)
             include_hidden: Include files starting with '.'
             drive: a pre-authenticated ``GoogleDrive`` (e.g. from
                 ``drive_from_service_account``). When given, the OAuth
@@ -1119,30 +1150,7 @@ class GDStore(GDReader, MutableMapping):
             )
             return
 
-        if getattr(self, "convert_office", False):
-            self._upload(key, value, convert=True)
-            return
-
-        parent_id = self._get_or_create_folders(key)
-        filename = posixpath.basename(key)
-
-        # Check if file exists
-        query = f"{_q(parent_id)} in parents and title={_q(filename)} and trashed=false"
-        files = self._drive.ListFile(_listing_params(query, None)).GetList()
-
-        if files:
-            # Update existing
-            gfile = files[0]
-        else:
-            # Create new
-            gfile = self._drive.CreateFile(
-                {"title": filename, "parents": [{"id": parent_id}]}
-            )
-
-        gfile.SetContentString(value.decode("latin-1"))
-        gfile.Upload()
-
-        self._refresh_cache()
+        self._upload(key, value, convert=getattr(self, "convert_office", False))
 
     def __delitem__(self, key: str):
         """Delete file."""

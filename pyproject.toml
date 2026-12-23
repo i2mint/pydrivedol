@@ -25,7 +25,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "pydrive2",
+    "pydrive2<2",  # 2.0 moves to Drive v3, which refuses the v2 fields used here
     "google-auth",
     "google-auth-httplib2",
     "dol>=0.3.59",  # inner_most_key (pydrivedol.ops)

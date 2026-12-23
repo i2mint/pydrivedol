@@ -220,9 +220,9 @@ reader = GDReader(folder_url)
 
 1. Sign in with your Google account
 2. Grant permissions
-3. Credentials are saved for future use
+3. The login is saved for future use, in `client_secrets.login.json` beside `client_secrets.json`
 
-That's it! You only need to authenticate once.
+That's it! You only need to authenticate once. Keep both files private, and out of version control.
 
 ### Headless / server: use a service account instead
 
@@ -290,6 +290,8 @@ reader = GDReader(
     settings_file="/path/to/settings.yaml",
 )
 ```
+
+`credentials_file` is the client secrets file: the login is saved beside it, in `/path/to/client_secrets.login.json`. If you already have a saved login file, you can give that instead. `settings_file` is an optional [PyDrive2 settings file](https://docs.iterative.ai/PyDrive2/oauth/).
 
 ### Generate Shareable URLs
 
@@ -523,7 +525,7 @@ pip install pydrive2
 
 1. Check that your Google account has access to the folder
 2. Verify folder sharing settings
-3. Re-authenticate: delete saved credentials and run again
+3. Re-authenticate: delete `client_secrets.login.json` and run again
 
 ### `NotPubliclyShared` from `get_bytes`
 
