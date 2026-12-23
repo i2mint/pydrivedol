@@ -62,11 +62,18 @@ def _extract_file_id(url: str) -> Optional[str]:
 
     >>> _extract_file_id('https://drive.google.com/file/d/ABC123/view')
     'ABC123'
+    >>> _extract_file_id('https://docs.google.com/document/d/ABC123/edit')
+    'ABC123'
     """
+    account = r"(?:u/\d+/)?"  # which of the browser's accounts the link is for
+    # d/e/... is a published copy, whose id is not the file's
+    in_path = r"d/(?!e/)([A-Za-z0-9_-]+)"
+    in_query = r"\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)"
     patterns = [
-        r"drive\.google\.com/file/d/([A-Za-z0-9_-]+)",
-        r"drive\.google\.com/open\?id=([A-Za-z0-9_-]+)",
-        r"drive\.google\.com/uc\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)",
+        rf"drive\.google\.com/{account}file/{account}{in_path}",
+        rf"docs\.google\.com/(?:a/[^/]+/)?[a-z]+/{account}{in_path}",
+        rf"(?:drive|docs)\.google\.com/{account}(?:open|uc){in_query}",
+        rf"drive\.usercontent\.google\.com/{account}(?:download|uc){in_query}",
     ]
     for pattern in patterns:
         match = re.search(pattern, url)
@@ -126,6 +133,20 @@ def _resolve_file_id(url_or_id: str) -> str:
         f"Not a Google Drive file URL or file id: {url_or_id!r}. Expected something like "
         "'https://drive.google.com/file/d/<id>/view' or the bare '<id>'."
     )
+
+
+def _resolve_folder_id(url_or_id: str) -> Optional[str]:
+    """The id of a folder given by its URL or by that id; None for anything else.
+
+    >>> _resolve_folder_id('https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp')
+    '1AbCdEfGhIjKlMnOp'
+    >>> _resolve_folder_id('1AbCdEfGhIjKlMnOp')
+    '1AbCdEfGhIjKlMnOp'
+    """
+    folder_id = _extract_folder_id(url_or_id)
+    if folder_id is None and _FILE_ID_PATTERN.fullmatch(url_or_id):
+        folder_id = url_or_id
+    return folder_id
 
 
 def _is_not_found(error: BaseException) -> bool:
@@ -855,7 +876,7 @@ class GDReader(Mapping):
         Initialize reader.
 
         Args:
-            folder_url: Google Drive folder URL
+            folder_url: Google Drive folder URL, or the folder's id
             max_levels: Recursion depth (None=infinite, 0=files only)
             credentials_file: OAuth2 credentials path
             settings_file: Auth settings path
@@ -867,7 +888,7 @@ class GDReader(Mapping):
         _require_pydrive2()
 
         self.folder_url = folder_url
-        self.folder_id = _extract_folder_id(folder_url)
+        self.folder_id = _resolve_folder_id(folder_url)
         if not self.folder_id:
             raise ValueError(f"Invalid folder URL: {folder_url}")
 
