@@ -14,6 +14,7 @@ Two access levels, both returning ``bytes``:
 """
 
 import json
+import mimetypes
 import os
 import posixpath
 import re
@@ -373,7 +374,11 @@ def _init_google_drive(
     gauth = GoogleAuth(settings_file)
     if _is_client_secrets_file(credentials_file):
         # A new dict: gauth.settings may be the class's shared defaults
-        gauth.settings = {**gauth.settings, "client_config_file": credentials_file}
+        gauth.settings = {
+            **gauth.settings,
+            "client_config_file": credentials_file,
+            "get_refresh_token": True,  # else the saved login may end with its first token
+        }
         credentials_file = _saved_login_file(credentials_file)
     gauth.LoadCredentialsFile(credentials_file)
 
@@ -683,6 +688,10 @@ def _upload_converting(
             google_mimetype = GOOGLE_MIME.get(ext)
         if google_mimetype:
             meta["mimeType"] = google_mimetype
+    if file_id and "mimeType" not in meta:
+        # PyDrive2 guesses it from the name for a new file only
+        if mimetype := mimetypes.guess_type(path or title)[0]:
+            meta["mimeType"] = mimetype
     gfile = drive.CreateFile(meta)
     tmp_to_clean = None
     try:
@@ -698,6 +707,9 @@ def _upload_converting(
         gfile.Upload(param={"convert": True} if convert else {})
     finally:
         if tmp_to_clean and os.path.exists(tmp_to_clean):
+            opened = getattr(gfile, "content", None)
+            if opened is not None:  # PyDrive2 leaves it open: Windows can't remove it then
+                opened.close()
             os.remove(tmp_to_clean)
     return gfile
 
@@ -889,7 +901,8 @@ class GDReader(Mapping):
             credentials_file: the OAuth client secrets downloaded from Google Cloud. The
                 login is saved beside it (``client_secrets.login.json``). A saved login
                 file is accepted too.
-            settings_file: PyDrive2 settings (optional; ignored when there is no such file)
+            settings_file: PyDrive2 settings (optional; PyDrive2 ignores a
+                file that is missing or is not valid YAML)
             include_hidden: Include files starting with '.'
             drive: a pre-authenticated ``GoogleDrive`` (e.g. from
                 ``drive_from_service_account``). When given, the OAuth

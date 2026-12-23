@@ -39,6 +39,45 @@ def test_a_store_writes_the_exact_bytes():
     assert [f["title"] for f in drive.files.values()].count("new.bin") == 1
 
 
+def test_with_pydrive2_files_new_and_updated(monkeypatch):
+    """PyDrive2's own file class sends the bytes and the type of the name, and the
+    temporary file is closed before it is removed (Windows refuses otherwise)."""
+    files = pytest.importorskip("pydrive2.files")
+    sent, removed_while_open = [], []
+
+    class File(files.GoogleDriveFile):
+        def _send(self, param=None):
+            body = self._BuildMediaBody()
+            sent.append((body.mimetype(), body.getbytes(0, body.size())))
+            self.UpdateMetadata({"id": "id1", "alternateLink": "link"})
+
+        _FilesInsert = _FilesUpdate = _send
+
+    class Drive:
+        def ListFile(self, params):
+            found = [{"id": "id1"}] if sent else []
+            return type("Listing", (), {"GetList": lambda self: found})()
+
+        def CreateFile(self, meta):
+            self.file = File(metadata=meta)
+            return self.file
+
+    drive = Drive()
+    monkeypatch.setattr(GDStore, "_refresh_cache", lambda self: None)
+    remove = B.os.remove
+
+    def checked_remove(path):
+        removed_while_open.append(not drive.file.content.closed)
+        remove(path)
+
+    monkeypatch.setattr(B.os, "remove", checked_remove)
+    store = GDStore(FOLDER, drive=drive)
+    store["a.png"] = EVERY_BYTE
+    store["a.png"] = EVERY_BYTE[::-1]
+    assert sent == [("image/png", EVERY_BYTE), ("image/png", EVERY_BYTE[::-1])]
+    assert removed_while_open == [False, False]
+
+
 SECRETS = {
     "installed": {
         "client_id": "made-up-id",
@@ -58,8 +97,11 @@ def logins(monkeypatch):
     signed_in = []
 
     class Auth(auth.GoogleAuth):
+        beside_secrets = True
+
         def LocalWebserverAuth(self, *args, **kwargs):
             self.LoadClientConfigFile()
+            assert self.settings.get("get_refresh_token") or not self.beside_secrets
             signed_in.append(self.client_config["client_id"])
             self.credentials = client.OAuth2Credentials(
                 access_token="t",
@@ -101,11 +143,12 @@ def test_a_saved_login_file_is_still_accepted(tmp_path, logins):
     assert len(logins) == 1
 
 
-def test_the_settings_file_is_read(tmp_path, logins):
+def test_the_settings_file_is_read(tmp_path, logins, monkeypatch):
     secrets = tmp_path / "other_secrets.json"
     secrets.write_text(json.dumps(SECRETS))
     settings = tmp_path / "settings.yaml"
     settings.write_text(f"client_config_file: '{secrets.as_posix()}'\n")
     login = tmp_path / "login.json"
+    monkeypatch.setattr(B.GoogleAuth, "beside_secrets", False)
     B._init_google_drive(str(login), str(settings))
     assert logins == ["made-up-id"] and login.exists()
