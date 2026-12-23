@@ -690,7 +690,8 @@ def _upload_converting(
             meta["mimeType"] = google_mimetype
     if file_id and "mimeType" not in meta:
         # PyDrive2 guesses it from the name for a new file only
-        if mimetype := mimetypes.guess_type(path or title)[0]:
+        mimetype, encoding = mimetypes.guess_type(path or title)
+        if mimetype and not encoding:  # x.csv.gz is not text/csv
             meta["mimeType"] = mimetype
     gfile = drive.CreateFile(meta)
     tmp_to_clean = None
