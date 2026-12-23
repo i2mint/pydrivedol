@@ -180,7 +180,7 @@ When you first run tests that use GDReader/GDStore:
 3. Grant permissions
 4. Credentials are saved for future use
 
-The credentials are saved in `credentials_file` (default: `client_secrets.json`), so you only need to authenticate once.
+The login is saved beside `credentials_file` (default: in `client_secrets.login.json`), so you only need to authenticate once.
 
 ## Troubleshooting
 
@@ -212,7 +212,7 @@ pip install pydrive2
 
 1. Ensure the Google account used has access to the test folder
 2. Check folder/file sharing settings
-3. Re-authenticate: delete `credentials_file` and run tests again
+3. Re-authenticate: delete `client_secrets.login.json` and run tests again
 
 ## CI/CD Setup
 
