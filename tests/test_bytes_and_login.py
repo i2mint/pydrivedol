@@ -76,10 +76,11 @@ def test_with_pydrive2_files_new_and_updated(monkeypatch):
     store["a.png"] = EVERY_BYTE[::-1]
     assert sent == [("image/png", EVERY_BYTE), ("image/png", EVERY_BYTE[::-1])]
     assert removed_while_open == [False, False]
-    sent.clear()
-    store["a.csv.gz"] = EVERY_BYTE
-    store["a.csv.gz"] = EVERY_BYTE
-    assert sent == [("application/octet-stream", EVERY_BYTE)] * 2
+    for name in ("a.csv.gz", "a.tgz", "a.svgz", "README"):
+        sent.clear()
+        store[name] = EVERY_BYTE
+        store[name] = EVERY_BYTE
+        assert len(sent) == 2 and sent[0] == sent[1], name
 
 
 SECRETS = {
