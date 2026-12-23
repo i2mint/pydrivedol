@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 16:07 UTC** from commit 449d8a5 on branch master, for **pydrivedol 0.0.17** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:12 UTC** from commit 062d58c on branch master, for **pydrivedol 0.0.18** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.18) is behind the latest release on PyPI (0.0.19): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 449d8a5708bebb8ce0daad369e2dc73b302d7d04 |
+| Commit              | 062d58cfd5b5049daeebdc51488d939458eed7eb |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pydrivedol                                                             |
-| Run          | 51377074258                                                                   |
+| Run          | 51378121881                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 449d8a5708bebb8ce0daad369e2dc73b302d7d04 (in the history of the built commit) |
+| Event commit | 062d58cfd5b5049daeebdc51488d939458eed7eb (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.17, the same as the documented version.
+Latest release: 0.0.19, newer than the documented version (0.0.18).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 449d8a5708bebb8ce0daad369e2dc73b302d7d04
+git checkout 062d58cfd5b5049daeebdc51488d939458eed7eb
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
