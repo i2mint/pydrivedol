@@ -2,16 +2,15 @@
 
 > pydrive (googledrive) with a simple (dict-like or list-like) interface
 
-
 ## Pages
 
 - [pydrivedol](index.html.md): &gt; Google Drive Data Object Layer - Pythonic mapping interfaces to Google Drive
-- [API reference](api.html.md): | &#96;pydrivedol&#96;   | Google Drive Data Object Layer   |
+- [API reference](api.html.md): | pydrivedol | Google Drive Data Object Layer |
 - [pydrivedol](_autosummary/pydrivedol.html.md): Google Drive Data Object Layer
 - [pydrivedol.base](_autosummary/pydrivedol.base.html.md): Base objects for pydrivedol: download functions, GDFiles, GDReader, GDStore.
 - [pydrivedol.ops](_autosummary/pydrivedol.ops.html.md): Key-taking operations, as free functions over the caller’s (possibly wrapped) store.
 - [pydrivedol.rest](_autosummary/pydrivedol.rest.html.md): Read a Drive folder over the plain Drive v3 REST API, and mirror it to disk.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-12 10:54 UTC&#42;&#42; from commit &lt;a href="https://github.com/i2m...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:07 UTC from commit 449d8a5 on branch master, for pydri...
 
 ## Optional
 

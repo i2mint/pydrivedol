@@ -73,7 +73,7 @@ Items Drive returns per listing page (its maximum).
 
 Suffix of the temporary file a download streams into.
 
-### *class* pydrivedol.rest.PublicDriveFolder(url_or_id, , api_key=None, session=None, recursive=True, include=None)
+### *class* pydrivedol.rest.PublicDriveFolder(url_or_id, `*`, api_key=None, session=None, recursive=True, include=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -164,7 +164,7 @@ The default API-key resolver: the first of [`API_KEY_ENV_VARS`](#pydrivedol.rest
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### pydrivedol.rest.sync_to_dir(folder, dest, , include=None, index_name='.pydrivedol/index.json', prune=False, dedupe=None, \*\*folder_kwargs)
+### pydrivedol.rest.sync_to_dir(folder, dest, `*`, include=None, index_name='.pydrivedol/index.json', prune=False, dedupe=None, \*\*folder_kwargs)
 
 Mirror a Drive folder into `dest`, downloading only what is new or changed.
 

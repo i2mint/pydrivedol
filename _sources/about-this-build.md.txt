@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-12 10:54 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/9c0f6d256aecc8062a4808d53367945466cf1eec"><code>9c0f6d2</code></a> on branch <code>master</code>, for **pydrivedol 0.0.16** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 16:07 UTC** from commit <a href="https://github.com/i2mint/pydrivedol/commit/449d8a5708bebb8ce0daad369e2dc73b302d7d04"><code>449d8a5</code></a> on branch <code>master</code>, for **pydrivedol 0.0.17** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/pydrivedol/commit/9c0f6d256aecc8062a4808d53367945466cf1eec"><code>9c0f6d256aecc8062a4808d53367945466cf1eec</code></a> |
+| Commit | <a href="https://github.com/i2mint/pydrivedol/commit/449d8a5708bebb8ce0daad369e2dc73b302d7d04"><code>449d8a5708bebb8ce0daad369e2dc73b302d7d04</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/pydrivedol</code> |
-| Run | <a href="https://github.com/i2mint/pydrivedol/actions/runs/48965484245">48965484245</a> |
+| Run | <a href="https://github.com/i2mint/pydrivedol/actions/runs/51377074258">51377074258</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>9c0f6d256aecc8062a4808d53367945466cf1eec</code> (in the history of the built commit) |
+| Event commit | <code>449d8a5708bebb8ce0daad369e2dc73b302d7d04</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.26 |
+| epythet | 0.2.28 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +53,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.16/">0.0.16</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pydrivedol/0.0.17/">0.0.17</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 9c0f6d256aecc8062a4808d53367945466cf1eec
-pip install "epythet==0.2.26"
+git checkout 449d8a5708bebb8ce0daad369e2dc73b302d7d04
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

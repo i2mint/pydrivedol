@@ -33,7 +33,7 @@ codec like any value; a layer that performs the write in another thread escapes 
 | [`metadata`](#pydrivedol.ops.metadata)(files, key, \*[, fields])                 | Metadata (name, size, mimeType, modifiedDate) of `key` (a key of `files`), no download. |
 | [`upload`](#pydrivedol.ops.upload)(store, key[, value, path, convert, ...])    | Write `value` (or the file at `path`) under `key` of `store`; return the file's link.   |
 
-### pydrivedol.ops.get_url(reader, key, , permission_type='anyone', permission_role='reader')
+### pydrivedol.ops.get_url(reader, key, `*`, permission_type='anyone', permission_role='reader')
 
 Shareable URL of `key` (a key of `reader`), granting the permission on that file.
 
@@ -42,14 +42,14 @@ Shareable URL of `key` (a key of `reader`), granting the permission on that file
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### pydrivedol.ops.metadata(files, key, , fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'))
+### pydrivedol.ops.metadata(files, key, `*`, fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'))
 
 Metadata (name, size, mimeType, modifiedDate) of `key` (a key of `files`), no download.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### pydrivedol.ops.upload(store, key, value=None, , path=None, convert=None, google_mimetype=None)
+### pydrivedol.ops.upload(store, key, value=None, `*`, path=None, convert=None, google_mimetype=None)
 
 Write `value` (or the file at `path`) under `key` of `store`; return the file’s link.
 

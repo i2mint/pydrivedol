@@ -46,7 +46,7 @@ enough to decide whether a download is worth making.
 * **Type:**
   Metadata fields fetched by default
 
-### *class* pydrivedol.base.GDFiles(drive, , folder_url=None, max_levels=None, include_hidden=False)
+### *class* pydrivedol.base.GDFiles(drive, `*`, folder_url=None, max_levels=None, include_hidden=False)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -92,7 +92,7 @@ Scoped, so it can be listed:
 
 Removed: use `pydrivedol.ops.metadata(files, key)` (or [`get_metadata()`](#pydrivedol.base.get_metadata)).
 
-### *class* pydrivedol.base.GDReader(folder_url, , max_levels=None, credentials_file='client_secrets.json', settings_file='settings.yaml', include_hidden=False, drive=None)
+### *class* pydrivedol.base.GDReader(folder_url, `*`, max_levels=None, credentials_file='client_secrets.json', settings_file='settings.yaml', include_hidden=False, drive=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -124,7 +124,7 @@ No extra Drive call: the listing that produced the keys already carried
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* pydrivedol.base.GDStore(folder_url, , convert_office=False, \*\*kwargs)
+### *class* pydrivedol.base.GDStore(folder_url, `*`, convert_office=False, \*\*kwargs)
 
 Bases: [`GDReader`](#pydrivedol.base.GDReader), [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -165,7 +165,7 @@ Build a PyDrive2 `GoogleDrive` from any `google.auth` credentials object.
 The seam under [`drive_from_service_account()`](#pydrivedol.base.drive_from_service_account): pass service-account,
 impersonated, or user credentials created with `google-auth`.
 
-### pydrivedol.base.drive_from_service_account(key_file, , scopes=('https://www.googleapis.com/auth/drive',), subject=None)
+### pydrivedol.base.drive_from_service_account(key_file, `*`, scopes=('https://www.googleapis.com/auth/drive',), subject=None)
 
 Build an authenticated `GoogleDrive` from a service-account key file.
 
@@ -184,7 +184,7 @@ Pass the resulting drive to `GDReader`/`GDStore` via their `drive=` argument.
 >>> reader = GDReader(folder_url, drive=drive)
 ```
 
-### pydrivedol.base.get_bytes(url, , local_path=False, use_cache=False, drive=None, allow_html=False)
+### pydrivedol.base.get_bytes(url, `*`, local_path=False, use_cache=False, drive=None, allow_html=False)
 
 Download bytes from a Google Drive URL.
 
@@ -223,7 +223,7 @@ A private file, shared with a service account:
 >>> content = get_bytes(private_url, drive=drive)
 ```
 
-### pydrivedol.base.get_metadata(url_or_id, , drive, fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'))
+### pydrivedol.base.get_metadata(url_or_id, `*`, drive, fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'))
 
 Fetch a Drive file’s metadata **without downloading its content**.
 
@@ -251,7 +251,7 @@ spreadsheet is not something you fetch just to learn its name.
 ('client_export.xlsx', 18512345)
 ```
 
-### pydrivedol.base.iter_folder_items(drive, folder_id, , max_levels=None, include_hidden=False, fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'), prefix='', level=0)
+### pydrivedol.base.iter_folder_items(drive, folder_id, `*`, max_levels=None, include_hidden=False, fields=('id', 'title', 'mimeType', 'fileSize', 'modifiedDate', 'alternateLink'), prefix='', level=0)
 
 Yield `(relative_path, metadata)` for every file under `folder_id`.
 
@@ -275,7 +275,7 @@ folder only); folders themselves are not yielded.
 ...     print(path, info['fileSize'], info['modifiedDate'])
 ```
 
-### pydrivedol.base.xlsx_to_google_sheet(folder_url, title, xlsx, , share_with=(), anyone_reader=False, credentials_file='client_secrets.json', settings_file='settings.yaml', drive=None)
+### pydrivedol.base.xlsx_to_google_sheet(folder_url, title, xlsx, `*`, share_with=(), anyone_reader=False, credentials_file='client_secrets.json', settings_file='settings.yaml', drive=None)
 
 Upload an `.xlsx` as a **native Google Sheet** and return its shareable URL.
 

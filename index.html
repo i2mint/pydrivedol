@@ -284,9 +284,9 @@ filter you have wrapped the store in (i2mint/pydrivedol#4). Wrappers must be <co
 </section>
 </section>
 <section id="api-setup-for-gdreader-gdstore">
-<span id="api-setup-for-gdreadergdstore"></span><h2>API Setup (for GDReader/GDStore)<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#api-setup-for-gdreader-gdstore" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#api-setup-for-gdreader-gdstore'">¶</a></h2>
+<h2>API Setup (for GDReader/GDStore)<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#api-setup-for-gdreader-gdstore" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#api-setup-for-gdreader-gdstore'">¶</a></h2>
 <section id="create-google-cloud-project">
-<span id="1-create-google-cloud-project"></span><h3>1. Create Google Cloud Project<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#create-google-cloud-project" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#create-google-cloud-project'">¶</a></h3>
+<h3>1. Create Google Cloud Project<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#create-google-cloud-project" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#create-google-cloud-project'">¶</a></h3>
 <ol class="arabic simple">
 <li><p>Go to <a class="reference external" href="https://console.cloud.google.com/" rel="nofollow noopener">Google Cloud Console<svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></p></li>
 <li><p>Create a new project</p></li>
@@ -300,7 +300,7 @@ filter you have wrapped the store in (i2mint/pydrivedol#4). Wrappers must be <co
 </ol>
 </section>
 <section id="create-oauth2-credentials">
-<span id="2-create-oauth2-credentials"></span><h3>2. Create OAuth2 Credentials<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#create-oauth2-credentials" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#create-oauth2-credentials'">¶</a></h3>
+<h3>2. Create OAuth2 Credentials<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#create-oauth2-credentials" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#create-oauth2-credentials'">¶</a></h3>
 <ol class="arabic simple">
 <li><p>Go to “APIs &amp; Services” → “Credentials”</p></li>
 <li><p>Click “Create Credentials” → “OAuth client ID”</p></li>
@@ -311,7 +311,7 @@ filter you have wrapped the store in (i2mint/pydrivedol#4). Wrappers must be <co
 </ol>
 </section>
 <section id="first-time-authentication">
-<span id="3-first-time-authentication"></span><h3>3. First-Time Authentication<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#first-time-authentication" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#first-time-authentication'">¶</a></h3>
+<h3>3. First-Time Authentication<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#first-time-authentication" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#first-time-authentication'">¶</a></h3>
 <p>On first use, a browser window will open for authentication:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">pydrivedol</span><span class="w"> </span><span class="kn">import</span> <span class="n">GDReader</span>
 </span><span id="line-2">
@@ -322,12 +322,12 @@ filter you have wrapped the store in (i2mint/pydrivedol#4). Wrappers must be <co
 <ol class="arabic simple">
 <li><p>Sign in with your Google account</p></li>
 <li><p>Grant permissions</p></li>
-<li><p>Credentials are saved for future use</p></li>
+<li><p>The login is saved for future use, in <code class="docutils literal notranslate"><span class="pre">client_secrets.login.json</span></code> beside <code class="docutils literal notranslate"><span class="pre">client_secrets.json</span></code></p></li>
 </ol>
-<p>That’s it! You only need to authenticate once.</p>
+<p>That’s it! You only need to authenticate once. Keep both files private, and out of version control.</p>
 </section>
 <section id="headless-server-use-a-service-account-instead">
-<span id="headless--server-use-a-service-account-instead"></span><h3>Headless / server: use a service account instead<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#headless-server-use-a-service-account-instead" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#headless-server-use-a-service-account-instead'">¶</a></h3>
+<h3>Headless / server: use a service account instead<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#headless-server-use-a-service-account-instead" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#headless-server-use-a-service-account-instead'">¶</a></h3>
 <p>The browser flow above is unusable from a script, a server, or an agent. For those, create a
 <strong>service account</strong> — a robot identity with its own key file and no interactive login:</p>
 <ol class="arabic simple">
@@ -390,6 +390,7 @@ out of the repo entirely if you can — read its path from an environment variab
 </span><span id="line-5"><span class="p">)</span>
 </span></code></pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">credentials_file</span></code> is the client secrets file: the login is saved beside it, in <code class="docutils literal notranslate"><span class="pre">/path/to/client_secrets.login.json</span></code>. If you already have a saved login file, you can give that instead. <code class="docutils literal notranslate"><span class="pre">settings_file</span></code> is an optional <a class="reference external" href="https://docs.iterative.ai/PyDrive2/oauth/" rel="nofollow noopener">PyDrive2 settings file<svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>.</p>
 </section>
 <section id="generate-shareable-urls">
 <h3>Generate Shareable URLs<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#generate-shareable-urls" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#generate-shareable-urls'">¶</a></h3>
@@ -625,17 +626,17 @@ A: File operations are atomic, but concurrent modifications to the same file may
 <ol class="arabic simple">
 <li><p>Check that your Google account has access to the folder</p></li>
 <li><p>Verify folder sharing settings</p></li>
-<li><p>Re-authenticate: delete saved credentials and run again</p></li>
+<li><p>Re-authenticate: delete <code class="docutils literal notranslate"><span class="pre">client_secrets.login.json</span></code> and run again</p></li>
 </ol>
 </section>
 <section id="notpubliclyshared-from-get-bytes">
-<span id="notpubliclyshared-from-get_bytes"></span><h3><code class="docutils literal notranslate"><span class="pre">NotPubliclyShared</span></code> from <code class="docutils literal notranslate"><span class="pre">get_bytes</span></code><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#notpubliclyshared-from-get-bytes" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#notpubliclyshared-from-get-bytes'">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">NotPubliclyShared</span></code> from <code class="docutils literal notranslate"><span class="pre">get_bytes</span></code><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#notpubliclyshared-from-get-bytes" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#notpubliclyshared-from-get-bytes'">¶</a></h3>
 <p>The file is not shared “anyone with the link”, so the unauthenticated endpoint cannot reach
 it. Either make it public, or authenticate and pass <code class="docutils literal notranslate"><span class="pre">drive=</span></code> (see <em>Private Files</em> above). For
 a service account, remember the file/folder must be shared with the account’s <code class="docutils literal notranslate"><span class="pre">client_email</span></code>.</p>
 </section>
 <section id="downloaded-file-won-t-open-badzipfile-on-an-xlsx">
-<span id="downloaded-file-wont-open--badzipfile-on-an-xlsx"></span><h3>Downloaded file won’t open / <code class="docutils literal notranslate"><span class="pre">BadZipFile</span></code> on an xlsx<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#downloaded-file-won-t-open-badzipfile-on-an-xlsx" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#downloaded-file-won-t-open-badzipfile-on-an-xlsx'">¶</a></h3>
+<h3>Downloaded file won’t open / <code class="docutils literal notranslate"><span class="pre">BadZipFile</span></code> on an xlsx<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#downloaded-file-won-t-open-badzipfile-on-an-xlsx" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#downloaded-file-won-t-open-badzipfile-on-an-xlsx'">¶</a></h3>
 <p>You are almost certainly holding Google’s sign-in page rather than the file. Recent versions
 raise <code class="docutils literal notranslate"><span class="pre">NotPubliclyShared</span></code> for exactly this; if you are pinned to an older one, upgrade.</p>
 </section>
@@ -684,7 +685,7 @@ raise <code class="docutils literal notranslate"><span class="pre">NotPubliclySh
 
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 10:54 UTC from <a href="https://github.com/i2mint/pydrivedol/commit/9c0f6d256aecc8062a4808d53367945466cf1eec">9c0f6d2</a> (master) · pydrivedol 0.0.16 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 16:07 UTC from <a href="https://github.com/i2mint/pydrivedol/commit/449d8a5708bebb8ce0daad369e2dc73b302d7d04">449d8a5</a> (master) · pydrivedol 0.0.17 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -758,7 +759,7 @@ raise <code class="docutils literal notranslate"><span class="pre">NotPubliclySh
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=c7cdf6fe"></script>
+<script src="_static/documentation_options.js?v=63b572e7"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

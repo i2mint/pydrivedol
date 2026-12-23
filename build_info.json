@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-12T10:54:12Z",
+  "built_at": "2026-12-23T16:07:49Z",
   "package": {
     "name": "pydrivedol",
-    "version": "0.0.16",
+    "version": "0.0.17",
     "display_name": "pydrivedol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "9c0f6d256aecc8062a4808d53367945466cf1eec",
-    "short_commit": "9c0f6d2",
+    "commit": "449d8a5708bebb8ce0daad369e2dc73b302d7d04",
+    "short_commit": "449d8a5",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/pydrivedol",
-    "commit_url": "https://github.com/i2mint/pydrivedol/commit/9c0f6d256aecc8062a4808d53367945466cf1eec",
+    "commit_url": "https://github.com/i2mint/pydrivedol/commit/449d8a5708bebb8ce0daad369e2dc73b302d7d04",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/pydrivedol",
-    "sha": "9c0f6d256aecc8062a4808d53367945466cf1eec",
+    "sha": "449d8a5708bebb8ce0daad369e2dc73b302d7d04",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "48965484245",
-    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/48965484245",
+    "run_id": "51377074258",
+    "run_url": "https://github.com/i2mint/pydrivedol/actions/runs/51377074258",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.28",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.16",
+    "latest": "0.0.17",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout 9c0f6d256aecc8062a4808d53367945466cf1eec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/pydrivedol && cd pydrivedol\ngit checkout 449d8a5708bebb8ce0daad369e2dc73b302d7d04\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
