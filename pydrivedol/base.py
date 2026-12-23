@@ -710,7 +710,9 @@ def _upload_converting(
     finally:
         if tmp_to_clean and os.path.exists(tmp_to_clean):
             opened = getattr(gfile, "content", None)
-            if opened is not None:  # PyDrive2 leaves it open: Windows can't remove it then
+            if (
+                opened is not None
+            ):  # PyDrive2 leaves it open: Windows can't remove it then
                 opened.close()
             os.remove(tmp_to_clean)
     return gfile
