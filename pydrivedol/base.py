@@ -68,9 +68,9 @@ def _extract_file_id(url: str) -> Optional[str]:
     account = r"(?:u/\d+/)?"  # which of the browser's accounts the link is for
     # d/e/... is a published copy, whose id is not the file's
     in_path = r"d/(?!e/)([A-Za-z0-9_-]+)"
-    in_query = r"\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)"
+    in_query = r"\?(?:[^#]*?&)??id=([A-Za-z0-9_-]+)"
     patterns = [
-        rf"drive\.google\.com/{account}file/{account}{in_path}",
+        rf"drive\.google\.com/(?:a/[^/]+/)?{account}file/{account}{in_path}",
         rf"docs\.google\.com/(?:a/[^/]+/)?[a-z]+/{account}{in_path}",
         rf"(?:drive|docs)\.google\.com/{account}(?:open|uc){in_query}",
         rf"drive\.usercontent\.google\.com/{account}(?:download|uc){in_query}",
@@ -775,14 +775,14 @@ class GDFiles(Mapping):
         Args:
             drive: an authenticated PyDrive2 ``GoogleDrive`` (see
                 :func:`drive_from_service_account`). Required.
-            folder_url: optional Drive folder URL scoping ``__iter__``/``__len__``. Without it
+            folder_url: optional Drive folder URL, or id, scoping ``__iter__``/``__len__``. Without it
                 those raise; lookup is unaffected.
             max_levels: recursion depth for the scope (None=infinite, 0=files only)
             include_hidden: include files starting with '.'
         """
         self._drive = drive
         self.folder_url = folder_url
-        self.folder_id = _extract_folder_id(folder_url) if folder_url else None
+        self.folder_id = _resolve_folder_id(folder_url) if folder_url else None
         if folder_url and not self.folder_id:
             raise ValueError(f"Invalid folder URL: {folder_url}")
         self.max_levels = max_levels

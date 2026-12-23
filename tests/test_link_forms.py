@@ -2,7 +2,7 @@
 
 import pytest
 
-from pydrivedol.base import GDReader, _extract_file_id
+from pydrivedol.base import GDFiles, GDReader, _extract_file_id
 
 ID = "1AbCdEfGhIjKlMnOp"
 
@@ -11,6 +11,8 @@ ID = "1AbCdEfGhIjKlMnOp"
     "url",
     [
         f"https://drive.google.com/file/u/1/d/{ID}/view",
+        f"https://drive.google.com/a/example.com/file/d/{ID}/view",
+        f"https://drive.google.com/open?id={ID}&id=another_one",
         f"https://drive.google.com/u/1/uc?id={ID}&export=download",
         f"https://drive.google.com/open?authuser=0&id={ID}",
         f"https://drive.usercontent.google.com/download?id={ID}&export=download",
@@ -33,6 +35,7 @@ def test_a_published_copy_has_no_file_id(kind):
 def test_a_reader_takes_the_id_of_a_folder():
     drive = object()
     assert GDReader(ID, drive=drive).folder_id == ID
+    assert GDFiles(drive, folder_url=ID).folder_id == ID
     url = f"https://drive.google.com/drive/folders/{ID}"
     assert GDReader(url, drive=drive).folder_id == ID
     with pytest.raises(ValueError, match="Invalid folder"):
