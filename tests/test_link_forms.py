@@ -13,6 +13,8 @@ ID = "1AbCdEfGhIjKlMnOp"
         f"https://drive.google.com/file/u/1/d/{ID}/view",
         f"https://drive.google.com/a/example.com/file/d/{ID}/view",
         f"https://drive.google.com/open?id={ID}&id=another_one",
+        f"https://drive.google.com/a/example.com/open?id={ID}",
+        f"https://drive.google.com/a/example.com/uc?id={ID}&export=download",
         f"https://drive.google.com/u/1/uc?id={ID}&export=download",
         f"https://drive.google.com/open?authuser=0&id={ID}",
         f"https://drive.usercontent.google.com/download?id={ID}&export=download",

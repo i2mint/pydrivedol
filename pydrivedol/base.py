@@ -74,7 +74,7 @@ def _extract_file_id(url: str) -> Optional[str]:
     patterns = [
         rf"drive\.google\.com/(?:a/[^/]+/)?{account}file/{account}{in_path}",
         rf"docs\.google\.com/(?:a/[^/]+/)?[a-z]+/{account}{in_path}",
-        rf"(?:drive|docs)\.google\.com/{account}(?:open|uc){in_query}",
+        rf"(?:drive|docs)\.google\.com/(?:a/[^/]+/)?{account}(?:open|uc){in_query}",
         rf"drive\.usercontent\.google\.com/{account}(?:download|uc){in_query}",
     ]
     for pattern in patterns:
@@ -105,7 +105,7 @@ def _extract_folder_id(url: str) -> Optional[str]:
     >>> _extract_folder_id('https://drive.google.com/drive/folders/ABC123')
     'ABC123'
     """
-    pattern = r"drive\.google\.com/drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]+)"
+    pattern = r"drive\.google\.com/(?:a/[^/]+/)?drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]+)"
     match = re.search(pattern, url)
     return match.group(1) if match else None
 
@@ -1224,7 +1224,7 @@ def xlsx_to_google_sheet(
     (preserving cell formatting), rather than parking an ``.xlsx`` blob. This wraps that.
 
     Args:
-        folder_url: destination Drive folder URL (``None`` → the account's root).
+        folder_url: destination Drive folder URL or ID (``None`` → the account's root).
         title: the Google Sheet's name.
         xlsx: a path (``str``/``Path``) or raw ``bytes``.
         share_with: emails to grant ``writer`` access (no notification email sent).
@@ -1238,10 +1238,14 @@ def xlsx_to_google_sheet(
     >>> url = xlsx_to_google_sheet(folder_url, 'My Schema', '/tmp/schema.xlsx',
     ...                            anyone_reader=True)  # doctest: +SKIP
     """
+    parent_id = None
+    if folder_url is not None:
+        parent_id = _resolve_folder_id(folder_url)
+        if parent_id is None:
+            raise ValueError(f"Invalid folder URL or ID: {folder_url}")
     if drive is None:
         _require_pydrive2()
         drive = _init_google_drive(credentials_file, settings_file)
-    parent_id = _extract_folder_id(folder_url) if folder_url else None
     path = str(xlsx) if isinstance(xlsx, (str, Path)) else None
     content = xlsx if isinstance(xlsx, bytes) else None
     gfile = _upload_converting(
