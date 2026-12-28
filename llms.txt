@@ -10,7 +10,7 @@
 - [pydrivedol.base](_autosummary/pydrivedol.base.html.md): Base objects for pydrivedol: download functions, GDFiles, GDReader, GDStore.
 - [pydrivedol.ops](_autosummary/pydrivedol.ops.html.md): Key-taking operations, as free functions over the caller’s (possibly wrapped) store.
 - [pydrivedol.rest](_autosummary/pydrivedol.rest.html.md): Read a Drive folder over the plain Drive v3 REST API, and mirror it to disk.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-28 05:38 UTC from commit ec837d9 on branch master, for pydri...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-28 06:11 UTC from commit 82b401c on branch master, for pydri...
 
 ## Optional
 

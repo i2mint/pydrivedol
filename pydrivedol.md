@@ -1,4 +1,4 @@
-> built 2026-12-28 05:38 UTC from ec837d9 (master) · pydrivedol 0.0.19. Details: build_info.json
+> built 2026-12-28 06:11 UTC from 82b401c (master) · pydrivedol 0.0.20. Details: build_info.json
 
 # index.html.md
 
@@ -964,7 +964,7 @@ The whole point: Drive can *convert* an uploaded spreadsheet into an editable Go
 (preserving cell formatting), rather than parking an `.xlsx` blob. This wraps that.
 
 * **Parameters:**
-  * **folder_url** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – destination Drive folder URL (`None` → the account’s root).
+  * **folder_url** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – destination Drive folder URL or ID (`None` → the account’s root).
   * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – the Google Sheet’s name.
   * **xlsx** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]) – a path (`str`/`Path`) or raw `bytes`.
   * **share_with** – emails to grant `writer` access (no notification email sent).
@@ -1247,18 +1247,18 @@ from the indexed one. A file that fails to download is reported in
 
 # About this build
 
-This documentation was built on **2026-12-28 05:38 UTC** from commit ec837d9 on branch master, for **pydrivedol 0.0.19** (from pyproject.toml).
+This documentation was built on **2026-12-28 06:11 UTC** from commit 82b401c on branch master, for **pydrivedol 0.0.20** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.19) is behind the latest release on PyPI (0.0.20): `pip install pydrivedol` gives newer code than these docs describe.
+- The documented version (0.0.20) is behind the latest release on PyPI (0.0.21): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | ec837d97baaf48d61b5be9a6e91b35845d6d7712 |
+| Commit              | 82b401c97de2596a1c21d6b9e0dc1331c88ca992 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1269,9 +1269,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pydrivedol                                                             |
-| Run          | 52232857252                                                                   |
+| Run          | 52237168759                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | ec837d97baaf48d61b5be9a6e91b35845d6d7712 (in the history of the built commit) |
+| Event commit | 82b401c97de2596a1c21d6b9e0dc1331c88ca992 (in the history of the built commit) |
 
 ## Tools
 
@@ -1296,13 +1296,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.20, newer than the documented version (0.0.19).
+Latest release: 0.0.21, newer than the documented version (0.0.20).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout ec837d97baaf48d61b5be9a6e91b35845d6d7712
+git checkout 82b401c97de2596a1c21d6b9e0dc1331c88ca992
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
