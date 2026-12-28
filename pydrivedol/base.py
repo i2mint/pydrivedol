@@ -372,6 +372,19 @@ def _is_client_secrets_file(path: str) -> bool:
     return isinstance(content, dict) and ("installed" in content or "web" in content)
 
 
+def _check_not_a_service_account_key(path: str) -> None:
+    """Raise a ``ValueError`` that names the right entry point if ``path`` is a service-account key."""
+    try:
+        content = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(content, dict) and content.get("type") == "service_account":
+        raise ValueError(
+            f"{path!r} is a service-account key, not an OAuth login or client secrets file. "
+            "Use drive_from_service_account(key_file) and pass the result as `drive=`."
+        )
+
+
 def _saved_login_file(client_secrets_file: str) -> str:
     """Where the login obtained with ``client_secrets_file`` is saved.
 
@@ -390,8 +403,10 @@ def _init_google_drive(
 
     ``credentials_file`` is the client secrets downloaded from Google Cloud: the login they
     lead to is saved beside them (see ``_saved_login_file``). It may also be a saved login
-    itself, which is then used and kept up to date.
+    itself, which is then used and kept up to date. A service-account key is refused
+    with a ``ValueError``: use :func:`drive_from_service_account` for that.
     """
+    _check_not_a_service_account_key(credentials_file)
     gauth = GoogleAuth(settings_file)
     if _is_client_secrets_file(credentials_file):
         # A new dict: gauth.settings may be the class's shared defaults

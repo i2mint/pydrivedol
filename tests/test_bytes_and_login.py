@@ -157,3 +157,10 @@ def test_the_settings_file_is_read(tmp_path, logins, monkeypatch):
     monkeypatch.setattr(B.GoogleAuth, "beside_secrets", False)
     B._init_google_drive(str(login), str(settings))
     assert logins == ["made-up-id"] and login.exists()
+
+
+def test_a_service_account_key_as_credentials_file_says_what_to_use(tmp_path, logins):
+    key = tmp_path / "service-account-key.json"
+    key.write_text(json.dumps({"type": "service_account", "client_email": "a@b.c"}))
+    with pytest.raises(ValueError, match="drive_from_service_account"):
+        B._init_google_drive(str(key))
