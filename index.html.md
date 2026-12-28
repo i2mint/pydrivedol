@@ -3,7 +3,7 @@
 > Google Drive Data Object Layer - Pythonic mapping interfaces to Google Drive
 
 [![Python](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)]()
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **pydrivedol** provides clean, Pythonic `Mapping` and `MutableMapping` interfaces to Google Drive, following the design patterns of the [`dol` package](https://github.com/i2mint/dol). Access Google Drive files and folders as if they were dictionaries!
 
@@ -487,7 +487,7 @@ export PYDRIVEDOL_TEST_PUBLIC_FILE_URL="https://drive.google.com/file/d/YOUR_ID/
 pytest test_pydrivedol.py -v
 ```
 
-See [TEST_SETUP.md]() for detailed instructions.
+See [TEST_SETUP.md](TEST_SETUP.md) for detailed instructions.
 
 ## FAQ
 
@@ -560,7 +560,7 @@ Contributions welcome! Please:
 
 ## License
 
-MIT License - see [LICENSE]() file for details.
+MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Credits
 

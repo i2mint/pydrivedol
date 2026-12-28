@@ -1,4 +1,4 @@
-> built 2026-12-23 16:12 UTC from 062d58c (master) · pydrivedol 0.0.18. Details: build_info.json
+> built 2026-12-28 05:38 UTC from ec837d9 (master) · pydrivedol 0.0.19. Details: build_info.json
 
 # index.html.md
 
@@ -7,7 +7,7 @@
 > Google Drive Data Object Layer - Pythonic mapping interfaces to Google Drive
 
 [![Python](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)]()
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **pydrivedol** provides clean, Pythonic `Mapping` and `MutableMapping` interfaces to Google Drive, following the design patterns of the [`dol` package](https://github.com/i2mint/dol). Access Google Drive files and folders as if they were dictionaries!
 
@@ -491,7 +491,7 @@ export PYDRIVEDOL_TEST_PUBLIC_FILE_URL="https://drive.google.com/file/d/YOUR_ID/
 pytest test_pydrivedol.py -v
 ```
 
-See [TEST_SETUP.md]() for detailed instructions.
+See [TEST_SETUP.md](TEST_SETUP.md) for detailed instructions.
 
 ## FAQ
 
@@ -564,7 +564,7 @@ Contributions welcome! Please:
 
 ## License
 
-MIT License - see [LICENSE]() file for details.
+MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Credits
 
@@ -820,8 +820,8 @@ Extends GDReader with write and delete operations.
 >>> del store['file.txt']
 ```
 
-Pass `convert_office=True` to make `store['x.xlsx'] = xlsx_bytes` create a \*native
-Google Sheet\* (xlsx → Sheet, docx → Doc, pptx → Slides) instead of an uploaded blob. For
+Pass `convert_office=True` to make `store['x.xlsx'] = xlsx_bytes` create a *native
+Google Sheet* (xlsx → Sheet, docx → Doc, pptx → Slides) instead of an uploaded blob. For
 one-off control use `pydrivedol.ops.upload` with `convert=True`.
 
 #### upload(\*args, \*\*kwargs)
@@ -1247,18 +1247,18 @@ from the indexed one. A file that fails to download is reported in
 
 # About this build
 
-This documentation was built on **2026-12-23 16:12 UTC** from commit 062d58c on branch master, for **pydrivedol 0.0.18** (from pyproject.toml).
+This documentation was built on **2026-12-28 05:38 UTC** from commit ec837d9 on branch master, for **pydrivedol 0.0.19** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.18) is behind the latest release on PyPI (0.0.19): `pip install pydrivedol` gives newer code than these docs describe.
+- The documented version (0.0.19) is behind the latest release on PyPI (0.0.20): `pip install pydrivedol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 062d58cfd5b5049daeebdc51488d939458eed7eb |
+| Commit              | ec837d97baaf48d61b5be9a6e91b35845d6d7712 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1269,15 +1269,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/pydrivedol                                                             |
-| Run          | 51378121881                                                                   |
+| Run          | 52232857252                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 062d58cfd5b5049daeebdc51488d939458eed7eb (in the history of the built commit) |
+| Event commit | ec837d97baaf48d61b5be9a6e91b35845d6d7712 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1296,14 +1296,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.19, newer than the documented version (0.0.18).
+Latest release: 0.0.20, newer than the documented version (0.0.19).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/pydrivedol && cd pydrivedol
-git checkout 062d58cfd5b5049daeebdc51488d939458eed7eb
-pip install "epythet==0.2.28"
+git checkout ec837d97baaf48d61b5be9a6e91b35845d6d7712
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -139,8 +139,8 @@ Extends GDReader with write and delete operations.
 >>> del store['file.txt']
 ```
 
-Pass `convert_office=True` to make `store['x.xlsx'] = xlsx_bytes` create a \*native
-Google Sheet\* (xlsx → Sheet, docx → Doc, pptx → Slides) instead of an uploaded blob. For
+Pass `convert_office=True` to make `store['x.xlsx'] = xlsx_bytes` create a *native
+Google Sheet* (xlsx → Sheet, docx → Doc, pptx → Slides) instead of an uploaded blob. For
 one-off control use `pydrivedol.ops.upload` with `convert=True`.
 
 #### upload(\*args, \*\*kwargs)
