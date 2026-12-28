@@ -380,7 +380,7 @@ def _check_not_a_service_account_key(path: str) -> None:
         return
     if isinstance(content, dict) and content.get("type") == "service_account":
         raise ValueError(
-            f"{path!r} is a service-account key, not an OAuth login or client secrets file. "
+            f"{str(path)!r} is a service-account key, not an OAuth login or client secrets file. "
             "Use drive_from_service_account(key_file) and pass the result as `drive=`."
         )
 
