@@ -105,7 +105,9 @@ def _extract_folder_id(url: str) -> Optional[str]:
     >>> _extract_folder_id('https://drive.google.com/drive/folders/ABC123')
     'ABC123'
     """
-    pattern = r"drive\.google\.com/(?:a/[^/]+/)?drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]+)"
+    pattern = (
+        r"drive\.google\.com/(?:a/[^/]+/)?drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]+)"
+    )
     match = re.search(pattern, url)
     return match.group(1) if match else None
 
