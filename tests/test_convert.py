@@ -4,6 +4,8 @@
 the calls and we assert the convert param + target Google mimetype + sharing are wired correctly.
 """
 
+import pytest
+
 from pydrivedol.base import _upload_converting, xlsx_to_google_sheet, GOOGLE_MIME
 
 SHEET_MIME = 'application/vnd.google-apps.spreadsheet'
@@ -81,3 +83,23 @@ def test_xlsx_to_google_sheet_converts_shares_and_returns_url():
     perms = [c[1] for c in d.log if c[0] == 'InsertPermission']
     assert {'type': 'user', 'value': 'a@example.com', 'role': 'writer'} in perms
     assert {'type': 'anyone', 'value': 'anyone', 'role': 'reader'} in perms
+
+
+@pytest.mark.parametrize("folder", [
+    "1AbCdEfGhIjKlMnOp",
+    "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp",
+    "https://drive.google.com/a/example.com/drive/folders/1AbCdEfGhIjKlMnOp",
+])
+def test_xlsx_upload_uses_requested_folder(folder):
+    drive = FakeDrive()
+    xlsx_to_google_sheet(folder, "Report", b"data", drive=drive)
+    (_, _, meta), = _upload_calls(drive)
+    assert meta["parents"] == [{"id": "1AbCdEfGhIjKlMnOp"}]
+
+
+@pytest.mark.parametrize("folder", ["", "https://example.com/not-a-folder"])
+def test_invalid_folder_never_uploads_to_root(folder):
+    drive = FakeDrive()
+    with pytest.raises(ValueError, match="Invalid folder"):
+        xlsx_to_google_sheet(folder, "Report", b"data", drive=drive)
+    assert drive.log == []
